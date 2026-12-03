@@ -240,4 +240,13 @@
     const stored=JSON.parse(localStorage.getItem(storageKey)||"null");
     if(stored && stored.bodyPart==="right_arm" && getShape(stored.shapeId))selectShape(stored.shapeId,false);
   }catch(error){localStorage.removeItem(storageKey);}
+
+  // Installable/offline app support (GitHub Pages is served over HTTPS).
+  if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", {scope:"./"}).catch(error => {
+        console.warn("Trans Shape offline support could not be registered:", error);
+      });
+    }, {once:true});
+  }
 })();
