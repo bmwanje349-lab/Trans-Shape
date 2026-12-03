@@ -14,7 +14,36 @@
   let selectedId = null, toastTimer = null;
   const storageKey = "transshape_goal";
   const progressStorageKey = "transshape_progress";
+  const lastCheckinStorageKey = "transshape_last_checkin_date";
   function getShape(id){return SHAPES.find(shape => shape.id === id);}
+  function ensureSelectedGoal(){
+    let stored=null;
+    try{stored=JSON.parse(localStorage.getItem(storageKey)||"null");}catch(error){stored=null;}
+    const shape=stored&&stored.bodyPart==="right_arm"?getShape(stored.shapeId):null;
+    if(!shape){
+      selectedId=null;
+      cards.forEach(card=>{card.classList.remove("selected");card.setAttribute("aria-pressed","false");});
+      continueButton.disabled=true;
+      showPicker();
+      showToast("Please choose a goal first.");
+      return false;
+    }
+    selectedId=shape.id;
+    selectShape(shape.id,false);
+    return true;
+  }
+  function updateReturnReminder(){
+    const banner=$("#returnReminder");
+    if(!banner)return;
+    let lastCheckin=0,stored=null;
+    try{
+      lastCheckin=Number(localStorage.getItem(lastCheckinStorageKey)||0);
+      stored=JSON.parse(localStorage.getItem(storageKey)||"null");
+    }catch(error){lastCheckin=0;stored=null;}
+    const hasGoal=Boolean(stored&&stored.bodyPart==="right_arm"&&getShape(stored.shapeId));
+    const olderThanWeek=Number.isFinite(lastCheckin)&&lastCheckin>0&&(Date.now()-lastCheckin)>7*24*60*60*1000;
+    banner.hidden=!(hasGoal&&olderThanWeek);
+  }
   function showToast(message){
     const toast = $("#toast");
     toast.textContent = message;
@@ -100,7 +129,44 @@
       return item;
     }));
   }
+  async function sharePlan(){
+    if(!ensureSelectedGoal())return;
+    const shape=getShape(selectedId);
+    const exerciseList=shape.exercises.map((exercise,index)=>(index+1)+". "+exercise).join("\n");
+    const shareText="I'm working on my "+shape.name+" Right Arm goal with Trans Shape. My training plan:\n"+exerciseList;
+    if(typeof navigator.share==="function"){
+      try{
+        await navigator.share({title:"My Trans Shape plan",text:shareText});
+        showToast("Plan shared");
+        return;
+      }catch(error){
+        if(error&&error.name==="AbortError")return;
+      }
+    }
+    try{
+      if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){
+        try{await navigator.clipboard.writeText(shareText);}
+        catch(clipboardError){
+          const field=document.createElement("textarea");
+          field.value=shareText;field.setAttribute("readonly","");
+          field.style.position="fixed";field.style.opacity="0";
+          document.body.append(field);field.select();
+          const copied=document.execCommand("copy");field.remove();
+          if(!copied)throw clipboardError;
+        }
+      }else{
+        const field=document.createElement("textarea");
+        field.value=shareText;field.setAttribute("readonly","");
+        field.style.position="fixed";field.style.opacity="0";
+        document.body.append(field);field.select();
+        const copied=document.execCommand("copy");field.remove();
+        if(!copied)throw new Error("Clipboard copy was not available");
+      }
+      showToast("Plan copied to clipboard!");
+    }catch(error){showToast("Unable to share or copy this plan.");}
+  }
   function showPlan(){
+    if(!ensureSelectedGoal())return;
     const shape=getShape(selectedId);
     if(!shape)return;
     saveSelection(shape);
@@ -116,6 +182,7 @@
     tracker.classList.remove("active");tracker.hidden=true;
     picker.hidden=false;picker.classList.add("active");
     planAction.hidden=true;trackerAction.hidden=true;pickerAction.hidden=false;
+    updateReturnReminder();
     window.scrollTo({top:0,behavior:"smooth"});
   }
   function readProgress(){
@@ -214,6 +281,7 @@
     }));
   }
   function showTracker(){
+    if(!ensureSelectedGoal())return;
     const data=readProgress();
     $("#currentArmInput").value=data?data.currentArmCm:"";
     $("#targetArmInput").value=data?data.targetArmCm:"";
@@ -253,6 +321,7 @@
     };
     try{
       localStorage.setItem(progressStorageKey,JSON.stringify(data));
+      localStorage.setItem(lastCheckinStorageKey,String(Date.now()));
       error.hidden=true;
       renderProgress();
       showToast("Progress entry saved");
@@ -271,6 +340,8 @@
   });
   $("#backButton").addEventListener("click",showPicker);
   $("#trackingButton").addEventListener("click",showTracker);
+  $("#returnReminderButton").addEventListener("click",showTracker);
+  $("#sharePlanButton").addEventListener("click",sharePlan);
   $("#trackerBackButton").addEventListener("click",()=>{tracker.classList.remove("active");tracker.hidden=true;plan.hidden=false;plan.classList.add("active");trackerAction.hidden=true;planAction.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
   $("#progressForm").addEventListener("submit",saveProgress);
   // Live preview: update the percentage and blue fill immediately as either
@@ -286,6 +357,7 @@
     const stored=JSON.parse(localStorage.getItem(storageKey)||"null");
     if(stored && stored.bodyPart==="right_arm" && getShape(stored.shapeId))selectShape(stored.shapeId,false);
   }catch(error){localStorage.removeItem(storageKey);}
+  updateReturnReminder();
 
   // Installable/offline app support (GitHub Pages is served over HTTPS).
   if ("serviceWorker" in navigator && window.location.protocol === "https:") {
