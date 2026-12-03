@@ -24,7 +24,7 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
   const floor=new THREE.Mesh(new THREE.CircleGeometry(4.5,64),new THREE.MeshStandardMaterial({color:'#14242a',roughness:.92}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.92;scene.add(floor);
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),pointers=new Map();
   let sex='male',preset='athletic',selected='upper_arm_muscles_r',volume=112,definition=65,anatomy=false,compare=false,rotation=0;
-  let modelRoot=null,compareRoots=[],catalog=[],catalogByKey=new Map(),skinMeshes=[],muscleMeshes=[],muscleCenters=new Map(),activeMorph=[];
+  let modelRoot=null,compareRoots=[],catalog=[],catalogByKey=new Map(),skinMeshes=[],muscleMeshes=[],muscleCenters=new Map(),activeMorph=[],activeMorphKey=null;
   let loadToken=0,raf=0,drag=false,moved=false,lastX=0,lastPinch=0,disposed=false;
   const roots=()=>compare?compareRoots:(modelRoot?[modelRoot]:[]);
   const emit=(message,progress=null,error=false)=>onStatus({message,progress,error});
@@ -92,15 +92,19 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
   }
   function clearMorph(){
     for(const item of activeMorph){item.mesh.geometry.dispose();item.mesh.geometry=item.original;}
-    activeMorph=[];
+    activeMorph=[];activeMorphKey=null;
   }
   function morphMuscle(){
-    clearMorph();if(!modelRoot||!selected||volume===100)return;
+    if(!modelRoot||!selected){clearMorph();return;}
     const amount=(volume-100)/100;
     const targets=anatomy?muscleMeshes.filter(m=>m.userData.partId===selected):skinMeshes;
+    const morphKey=(anatomy?'muscle:':'skin:')+selected;
+    if(volume===100||!targets.length){clearMorph();return;}
+    if(activeMorphKey!==morphKey){clearMorph();activeMorphKey=morphKey;}
     for(const mesh of targets){
-      const original=mesh.geometry,geometry=original.clone();mesh.geometry=geometry;
-      const pos=geometry.attributes.position,base=pos.array.slice();
+      let item=activeMorph.find(x=>x.mesh===mesh);
+      if(!item){const original=mesh.geometry,geometry=original.clone();mesh.geometry=geometry;item={mesh,original,geometry,base:geometry.attributes.position.array.slice()};activeMorph.push(item);}
+      const geometry=item.geometry,pos=geometry.attributes.position,base=item.base;pos.array.set(base);
       if(!geometry.boundingBox)geometry.computeBoundingBox();
       const box=geometry.boundingBox,size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
       if(!anatomy&&muscleCenters.has(selected)){
