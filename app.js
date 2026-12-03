@@ -67,7 +67,7 @@ function onMuscleCatalog(items){
 $('#muscleSearch').addEventListener('input',renderMuscleList);
 $('#partGrid').addEventListener('click',e=>{const b=e.target.closest('[data-part]');if(b)selectPart(b.dataset.part);});
 let studio={setSex(){},setPreset(){},setSelected(){},setVolume(){},setDefinition(){},setAnatomy(){},setCompare(){},setCamera(){},reset(){}};
-try{const probe=document.createElement('canvas').getContext('webgl2');if(!probe)throw new Error('WebGL 2 is unavailable');probe.getExtension('WEBGL_lose_context')?.loseContext();studio=createBodyStudio($('#bodyCanvas'),selectPart,onModelStatus,onMuscleCatalog);}catch(e){console.warn('3D viewer unavailable:',e.message);const status=$('#modelStatus');status.textContent='3D rendering is unavailable in this browser. Enable WebGL 2 or open Trans Shape in Chrome.';status.classList.add('error');status.hidden=false;$('#canvasFallback').hidden=false;set3dControlsEnabled(false);}
+try{studio=createBodyStudio($('#bodyCanvas'),selectPart,onModelStatus,onMuscleCatalog);}catch(e){console.warn('3D viewer unavailable:',e.message);const status=$('#modelStatus');status.textContent='3D rendering is unavailable in this browser. Enable WebGL 2 or open Trans Shape in Chrome.';status.classList.add('error');status.hidden=false;$('#canvasFallback').hidden=false;set3dControlsEnabled(false);}
 function sync(){
   const selectedInfo=muscleCatalog.find(x=>x.key===state.selected);$('#selectedPart').textContent=selectedInfo?.label||labels[state.selected]||'Full body';$('#selectedSide').textContent=(selectedInfo?.side||'both').toUpperCase();
   $('#volume').value=state.volume;$('#volumeOut').textContent=state.volume+'%';$('#definition').value=state.definition;$('#definitionOut').textContent=state.definition+'%';
