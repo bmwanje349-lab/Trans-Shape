@@ -119,15 +119,14 @@
     const progressFill=$("#goalProgressFill"), progressTrack=progressFill?progressFill.parentElement:null, progressPercent=$("#goalProgressPercent"), progressMessage=$("#goalProgressMessage");
     const current=data&&Number(data.currentArmCm)>0?Number(data.currentArmCm):0;
     const target=data&&Number(data.targetArmCm)>0?Number(data.targetArmCm):0;
-    const start=data&&Number(data.startArmCm)>0?Number(data.startArmCm):current;
-    const totalGain=target-start;
-    const gained=current-start;
-    // Progress measures improvement from the first check-in, not the raw
-    // current/target ratio: the first saved measurement therefore starts at 0%.
-    const percentage=target>0?(totalGain>0?Math.min(100,Math.max(0,(gained/totalGain)*100)):(current>=target?100:0)):0;
+    // Show how far the current measurement has reached toward the target.
+    // This intentionally does not reset to 0% at the first check-in:
+    // 55 cm toward a 68 cm target is 55/68 = 80.9%.
+    const percentage=target>0?Math.min(100,Math.max(0,(current/target)*100)):0;
     const remaining=target>0?Math.max(0,target-current):0;
     if(progressFill){
-      progressFill.style.width=percentage.toFixed(1)+"%";
+      progressFill.style.setProperty("--progress-width",percentage.toFixed(1)+"%");
+      progressFill.style.setProperty("width",percentage.toFixed(1)+"%","important");
       if(progressTrack)progressTrack.setAttribute("aria-valuenow",String(Math.round(percentage)));
     }
     if(progressPercent)progressPercent.textContent=target>0?Math.round(percentage)+"%":"—";
