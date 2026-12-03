@@ -48,7 +48,7 @@ function renderMuscleList(){
 }
 function set3dControlsEnabled(enabled){
   $$('[data-sex],[data-preset],[data-camera],[data-view]').forEach(el=>el.disabled=!enabled);
-  ['#volume','#definition','#anatomyBtn','#resetView','#saveDesign','#goCompare'].forEach(sel=>{const el=$(sel);if(el)el.disabled=!enabled;});
+  ['#volume','#definition','#anatomyBtn','#resetView','#saveDesign','#goCompare','#muscleSearch'].forEach(sel=>{const el=$(sel);if(el)el.disabled=!enabled;});
 }
 function onModelStatus(info){
   const el=$('#modelStatus');if(!el)return;
