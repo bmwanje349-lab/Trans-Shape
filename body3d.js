@@ -130,7 +130,7 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
           pos.setXYZ(i,p.x,p.y,p.z);
         }
       }
-      pos.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere();activeMorph.push({mesh,original});
+      pos.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere();
     }
   }
   function styleSelection(){
