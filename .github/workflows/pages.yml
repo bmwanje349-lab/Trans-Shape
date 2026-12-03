@@ -25,6 +25,7 @@ jobs:
         run: |
           node --check app.js
           node --check body3d.js
+          node --check sw.js
           node scripts/validate-model-assets.mjs
           python - <<'PY'
           from html.parser import HTMLParser
