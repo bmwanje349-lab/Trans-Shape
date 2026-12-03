@@ -8,6 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <title>TRANS SHAPE — Body Design Studio</title>
 </head>
 <body>
@@ -25,9 +26,9 @@
   <div class="studio-grid">
     <section class="viewer panel">
       <div class="panel-head"><div><p class="eyebrow">INTERACTIVE BODY MODEL</p><h2 id="modelTitle">Athletic physique</h2></div><div class="toggle-row"><button class="chip active" data-view="target">Target</button><button class="chip" data-view="reference">Reference</button><button class="chip" data-view="compare">Compare</button></div></div>
-      <div class="canvas-wrap"><canvas id="bodyCanvas" aria-label="Rotatable 3D mannequin. Drag to rotate and tap a muscle group to select."></canvas><div class="canvas-label">TRANS SHAPE <span>/ 3D BODY LAB</span></div><div class="canvas-hint">DRAG TO ROTATE · PINCH TO ZOOM</div><div id="canvasFallback" class="canvas-fallback" hidden>3D preview unavailable. Check your browser's WebGL support and internet connection.</div><span id="compareLeft" class="compare-label left" hidden>REFERENCE MODEL</span><span id="compareRight" class="compare-label right" hidden>TARGET MODEL</span></div>
-      <div class="viewer-bottom"><div class="view-buttons"><button class="active" data-camera="front">Front</button><button data-camera="side">Side</button><button data-camera="back">Back</button></div><div class="viewer-tools"><button id="anatomyBtn">Muscle overlay <b id="anatomyState">OFF</b></button><button id="resetView">↺ Reset</button></div></div>
-      <p class="model-note">Illustrative 3D model, not a medical scan or a prediction of your exact future body.</p>
+      <div class="canvas-wrap"><canvas id="bodyCanvas" aria-label="Anatomical 3D body model. Drag to rotate and tap a muscle to select."></canvas><div class="canvas-label">TRANS SHAPE <span>/ 3D BODY LAB</span></div><div class="canvas-hint">DRAG TO ROTATE · PINCH TO ZOOM</div><div id="modelStatus" class="model-status" role="status" aria-live="polite">Loading anatomical model…</div><div id="canvasFallback" class="canvas-fallback" hidden>3D preview unavailable. Check your browser's WebGL support and internet connection.</div><span id="compareLeft" class="compare-label left" hidden>REFERENCE MODEL</span><span id="compareRight" class="compare-label right" hidden>TARGET MODEL</span></div>
+      <div class="viewer-bottom"><div class="view-buttons"><button class="active" data-camera="front">Front</button><button data-camera="side">Side</button><button data-camera="back">Back</button></div><div class="viewer-tools"><button id="anatomyBtn">Muscle anatomy <b id="anatomyState">OFF</b></button><button id="resetView">↺ Reset</button></div></div>
+      <p class="model-note">Anatomy sources: BodyParts3D / Open Anatomy 3D (CC BY 4.0). Male detailed muscle atlas: Écorché (CC BY-SA 4.0). See credits in the project README.</p>
     </section>
     <aside class="designer panel">
       <div class="panel-head"><div><p class="eyebrow">PHYSIQUE DESIGNER</p><h2>Shape your target</h2></div><span class="step">01 / 03</span></div>
@@ -35,7 +36,7 @@
       <label class="field-title">PHYSIQUE DIRECTION</label><div class="preset-grid">
         <button data-preset="lean"><span class="silhouette lean"></span>Lean</button><button data-preset="slim"><span class="silhouette slim"></span>Slim</button><button data-preset="average"><span class="silhouette average"></span>Medium</button><button class="active" data-preset="athletic"><span class="silhouette athletic"></span>Athletic</button><button data-preset="muscular"><span class="silhouette muscular"></span>Muscular</button><button data-preset="large"><span class="silhouette large"></span>Large</button>
       </div>
-      <div class="rule"></div><div class="field-row"><label class="field-title">SELECT BODY REGION</label><small>Tap a region or the 3D model</small></div><div id="partGrid" class="part-grid"></div>
+      <div class="rule"></div><div class="field-row"><label class="field-title">SELECT MUSCLE</label><small>Tap a muscle or choose one below</small></div><input id="muscleSearch" class="muscle-search" type="search" placeholder="Search muscles by name…" autocomplete="off"><div id="partGrid" class="part-grid"></div>
       <div class="selected-region"><span class="region-dot"></span><div><small>EDITING REGION</small><strong id="selectedPart">Right arm</strong></div><span id="selectedSide" class="side-tag">RIGHT</span></div>
       <div class="range-block"><div><label for="volume">Muscle volume</label><output id="volumeOut">112%</output></div><input id="volume" type="range" min="65" max="150" value="112"><div class="range-scale"><span>Subtle</span><span>Developed</span><span>High</span></div></div>
       <div class="range-block"><div><label for="definition">Visual definition</label><output id="definitionOut">65%</output></div><input id="definition" type="range" min="0" max="100" value="65"><div class="range-scale"><span>Smooth</span><span>Defined</span></div></div>

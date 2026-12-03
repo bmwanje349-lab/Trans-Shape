@@ -1,54 +1,50 @@
 # TRANS SHAPE
 
-**Trans Shape** is a mobile-first physique design and fitness progress app. It lets people explore a stylised 3D male or female mannequin, choose individual muscle groups, define a visual target, and turn that target into training, nutrition and progress-tracking actions.
+Trans Shape is a mobile-first physique-design and training companion. The app now uses real licensed anatomical 3D assets instead of the original procedurally generated mannequin.
 
 ## Live app
 
-After GitHub Pages is enabled for this repository, the app is served at:
-
 https://bmwanje349-lab.github.io/Trans-Shape/
 
-The GitHub Actions workflow in `.github/workflows/pages.yml` deploys the static app on pushes to `main`.
+## Anatomical 3D engine
+
+- **Male detailed anatomy:** Écorché, a web-optimised GLB containing 634 named structures, including 362 individual muscle structures (159 deep and 203 superficial), plus a skeleton. Selecting a muscle highlights its mesh.
+- **Male and female body models:** Open Anatomy 3D provides separate male and female models, skin, skeleton, and 41 named muscle groups. This is the paired model set used for the body-surface view and female anatomy mode.
+- **3D controls:** drag to rotate, pinch / wheel to zoom, front / side / back views, muscle search, structure selection, anatomy-layer mode, and reference/target comparison.
+- **Physique controls:** body-proportion presets, selected-muscle volume adjustment and definition styling. Volume adjustment uses a tapered mesh-vertex deformation preview; it is not a biomechanical muscle simulation or a rigged exercise animation.
+- **Training:** exercise suggestions are connected to the selected muscle group and can be filtered by experience and available equipment.
+- **Nutrition and progress:** calorie/macro estimates, local meal ideas, measurement check-ins, weight trend, JSON export and local-data deletion.
+- **Privacy:** profile data is stored in browser local storage. Camera photos are previewed locally and are not uploaded.
+
+## Model loading
+
+The anatomical GLB files and their catalogues are loaded from jsDelivr at runtime:
+
+- Open Anatomy 3D 0.1.0: https://www.npmjs.com/package/open-anatomy-3d
+- Écorché: https://github.com/Charleeh/ecorche
+
+The first anatomy load requires an internet connection. The app shell can be cached by the service worker, but the large external 3D models are not currently guaranteed to be available offline.
+
+## Attribution and licences
+
+See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The Open Anatomy models are CC BY 4.0. The Écorché model is CC BY-SA 4.0; any modified or redistributed version of that model must retain the same share-alike licence.
 
 ## Run locally in Termux
-
-The app is a static PWA. It uses Three.js r180 from jsDelivr for its WebGL renderer.
 
 ```bash
 git clone https://github.com/bmwanje349-lab/Trans-Shape.git
 cd Trans-Shape
 python -m http.server 8765 --bind 127.0.0.1
-``
+```
 
-Open `http://127.0.0.1:8765` in the phone browser. The first load needs an internet connection for the Three.js module. Use the browser menu and choose **Add to Home screen**.
+Open `http://127.0.0.1:8765` in a browser. The import map loads Three.js r180 and its GLTF / meshopt modules from jsDelivr.
 
-## Features
+## Important limits
 
-- Interactive 3D mannequin with male/female base proportions, front/side/back views, drag rotation and pinch zoom.
-- Fifteen selectable regions: shoulders, chest, right/left arms, triceps, forearms, abs, obliques, back, glutes, right/left legs, quadriceps, hamstrings and calves.
-- Six physique directions and separate muscle-volume / visual-definition controls.
-- Reference-versus-target comparison. The reference is a generic template, not a scan of the user's body.
-- Exercise suggestions filtered by muscle group, experience and available equipment.
-- Calorie and macronutrient estimates with locally familiar meal ideas.
-- Measurement history, weight trend chart, JSON export and local-data deletion.
-- Photo capture / preview that stays in the browser; no image upload or automatic body analysis.
-- Installable PWA shell with offline caching of the app interface.
+- The male Écorché model is an anatomical reference, not a photoreal skin model; it contains muscles and skeleton but no skin layer.
+- The female model currently exposes 41 named muscle groups, not hundreds of individually separated muscles. The detailed Écorché atlas is male-only.
+- Muscle-volume changes are visual geometry previews. The models are not rigged for physiologically accurate contraction, joint motion, tendon sliding or exercise animation.
+- Photo baseline is not photogrammetry or an AI body scan. It does not infer body fat, muscle mass or a 3D body from photographs.
+- Exercise and nutrition outputs are general educational estimates, not medical or clinical plans. The models are not medical devices and must not be used for diagnosis.
 
-## Privacy and safety
-
-Profile data and progress records are stored in browser local storage on the device. Export a JSON backup before clearing browser data. Camera photos are only held in the current page session and are not sent to a server. Do not enter medical records or sensitive personal information.
-
-Exercise plans are general educational guidance, not diagnosis or rehabilitation. Stop movements that cause sharp pain. Nutrition numbers are rough estimates, not prescriptions. Seek qualified professional advice for injuries, health conditions, pregnancy, eating-disorder history or specialist nutrition needs.
-
-## Important product boundary
-
-The 3D mannequin is procedurally generated and visually illustrative. It is not a photoreal anatomical scan, body-fat analyser or guarantee of a future physique. The photo page currently captures and previews images only; automatic multi-view body reconstruction and calibrated body measurements are future engineering work.
-
-## Technology
-
-- Vanilla JavaScript modules and CSS.
-- Three.js r180 via jsDelivr CDN.
-- Browser local storage and service worker.
-- GitHub Pages static hosting.
-
-Three.js is distributed under the MIT License: https://github.com/mrdoob/three.js/blob/dev/LICENSE
+This is a major functional upgrade to the prototype, not a claim of clinical, biomechanics or production certification.

@@ -1,7 +1,7 @@
 import {createBodyStudio} from './body3d.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY='trans-shape-v1';
-const defaults={sex:'male',preset:'athletic',selected:'right_arm',volume:112,definition:65,anatomy:false,experience:'intermediate',equipment:'gym',equation:'average',checkins:[],workoutDone:[]};
+const defaults={sex:'male',preset:'athletic',selected:'upper_arm_muscles_r',volume:112,definition:65,anatomy:false,experience:'intermediate',equipment:'gym',equation:'average',checkins:[],workoutDone:[]};
 let state=load();
 function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch{return {...defaults};}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast('Device storage is full. Export your data and clear old records.');}}
@@ -9,19 +9,71 @@ function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');cl
 function localDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 const parts=[['shoulders','Shoulders'],['chest','Chest / pecs'],['right_arm','Right arm'],['left_arm','Left arm'],['triceps','Triceps'],['forearms','Forearms'],['abs','Abdominals'],['obliques','Obliques'],['back','Back'],['glutes','Glutes'],['right_leg','Right leg'],['left_leg','Left leg'],['quads','Quadriceps'],['hamstrings','Hamstrings'],['calves','Calves']];
 const labels=Object.fromEntries(parts);
-$('#partGrid').innerHTML=parts.map(([id,name])=>'<button class="part-btn" data-part="'+id+'">'+name+'</button>').join('');
+let muscleCatalog=[];
+let focus='right_arm';
+const MUSCLE_TO_FOCUS={
+  abdominal_muscles:'abs',back_muscles_l:'back',back_muscles_r:'back',calf_l:'calves',calf_r:'calves',
+  chest_muscles_l:'chest',chest_muscles_r:'chest',deltoid_l:'shoulders',deltoid_r:'shoulders',
+  diaphragm:'abs',foot_muscles_l:'calves',foot_muscles_r:'calves',forearm_muscles_l:'forearms',forearm_muscles_r:'forearms',
+  gluteal_l:'glutes',gluteal_r:'glutes',hamstrings_l:'hamstrings',hamstrings_r:'hamstrings',hand_muscles_l:'forearms',hand_muscles_r:'forearms',
+  iliopsoas_l:'glutes',iliopsoas_r:'glutes',adductors_l:'quads',adductors_r:'quads',intercostals_l:'abs',intercostals_r:'abs',
+  neck_muscles_l:'shoulders',neck_muscles_r:'shoulders',pelvic_floor:'abs',quadriceps_l:'quads',quadriceps_r:'quads',
+  rotator_cuff_l:'shoulders',rotator_cuff_r:'shoulders',shin_muscles_l:'calves',shin_muscles_r:'calves',
+  shoulder_muscles_l:'shoulders',shoulder_muscles_r:'shoulders',trapezius_l:'back',trapezius_r:'back',
+  upper_arm_muscles_l:'left_arm',upper_arm_muscles_r:'right_arm'
+};
+const FOCUS_TO_MUSCLE={shoulders:'deltoid_r',chest:'chest_muscles_r',right_arm:'upper_arm_muscles_r',left_arm:'upper_arm_muscles_l',triceps:'upper_arm_muscles_r',forearms:'forearm_muscles_r',abs:'abdominal_muscles',obliques:'abdominal_muscles',back:'back_muscles_r',glutes:'gluteal_r',right_leg:'quadriceps_r',left_leg:'quadriceps_l',quads:'quadriceps_r',hamstrings:'hamstrings_r',calves:'calf_r'};
+const DETAILED_FOCUS_MATCH={
+  shoulders:/right deltoid|right.*shoulder girdle/i,chest:/right.*pectoralis major/i,
+  right_arm:/long head of right biceps brachii|short head of right biceps brachii/i,
+  left_arm:/long head of left biceps brachii|short head of left biceps brachii/i,
+  triceps:/lateral head of right triceps brachii|long head of right triceps brachii/i,
+  forearms:/right brachioradialis|right flexor carpi radialis/i,abs:/right rectus abdominis/i,
+  obliques:/right external oblique/i,back:/right latissimus dorsi|right trapezius/i,
+  glutes:/right gluteus maximus/i,right_leg:/right vastus lateralis|right rectus femoris/i,
+  left_leg:/left vastus lateralis|left rectus femoris/i,quads:/right vastus lateralis|right rectus femoris/i,
+  hamstrings:/right biceps femoris|right semitendinosus/i,calves:/medial head of right gastrocnemius|right soleus/i
+};
+function muscleKeyForFocus(id){
+  const preferred=FOCUS_TO_MUSCLE[id];
+  if(preferred&&muscleCatalog.some(x=>x.key===preferred))return preferred;
+  const pattern=DETAILED_FOCUS_MATCH[id];
+  return (pattern&&muscleCatalog.find(x=>pattern.test(x.label)))?.key||muscleCatalog[0]?.key||preferred;
+}
+function renderMuscleList(){
+  const q=($('#muscleSearch')?.value||'').trim().toLowerCase();
+  const rows=muscleCatalog.filter(x=>!q||x.label.toLowerCase().includes(q)||String(x.layer||'').toLowerCase().includes(q));
+  $('#partGrid').innerHTML=rows.map(x=>'<button class="part-btn" data-part="'+x.key+'" title="'+x.label.replace(/"/g,'&quot;')+'">'+x.label+'</button>').join('')||'<p class="fine">No muscles match that search.</p>';
+  $('#partGrid [data-part]').forEach(b=>b.classList.toggle('active',b.dataset.part===state.selected));
+}
+function onModelStatus(info){
+  const el=$('#modelStatus');if(!el)return;
+  el.textContent=info.message+(info.progress!==null&&info.progress!==undefined?' · '+Math.round(info.progress)+'%':'');
+  el.classList.toggle('error',!!info.error);el.hidden=!info.message;
+  $('#canvasFallback').hidden=!info.error;
+}
+function onMuscleCatalog(items){
+  muscleCatalog=items||[];
+  if(!muscleCatalog.some(x=>x.key===state.selected)){
+    const preferred=muscleCatalog.find(x=>/right.*biceps brachii/i.test(x.label))||muscleCatalog.find(x=>x.key==='upper_arm_muscles_r')||muscleCatalog[0];
+    if(preferred)state.selected=preferred.key;
+  }
+  renderMuscleList();sync();studio.setSelected(state.selected);save();
+}
+$('#muscleSearch').addEventListener('input',renderMuscleList);
+$('#partGrid').addEventListener('click',e=>{const b=e.target.closest('[data-part]');if(b)selectPart(b.dataset.part);});
 let studio={setSex(){},setPreset(){},setSelected(){},setVolume(){},setDefinition(){},setAnatomy(){},setCompare(){},setCamera(){},reset(){}};
-try{studio=createBodyStudio($('#bodyCanvas'),selectPart);}catch(e){console.error(e);$('#canvasFallback').hidden=false;}
+try{studio=createBodyStudio($('#bodyCanvas'),selectPart,onModelStatus,onMuscleCatalog);}catch(e){console.error(e);$('#canvasFallback').hidden=false;}
 function sync(){
-  $('#selectedPart').textContent=labels[state.selected]||'Full body';$('#selectedSide').textContent=state.selected.includes('right')?'RIGHT':state.selected.includes('left')?'LEFT':'BOTH';
+  const selectedInfo=muscleCatalog.find(x=>x.key===state.selected);$('#selectedPart').textContent=selectedInfo?.label||labels[state.selected]||'Full body';$('#selectedSide').textContent=(selectedInfo?.side||'both').toUpperCase();
   $('#volume').value=state.volume;$('#volumeOut').textContent=state.volume+'%';$('#definition').value=state.definition;$('#definitionOut').textContent=state.definition+'%';
   $$('.part-btn').forEach(b=>b.classList.toggle('active',b.dataset.part===state.selected));$$('[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===state.preset));$$('[data-sex]').forEach(b=>b.classList.toggle('active',b.dataset.sex===state.sex));
   $('#modelTitle').textContent=state.preset[0].toUpperCase()+state.preset.slice(1)+' physique';$('#anatomyState').textContent=state.anatomy?'ON':'OFF';
 }
-function selectPart(id){if(!labels[id])return;state.selected=id;studio.setSelected(id);sync();save();}
-$$('[data-part]').forEach(b=>b.addEventListener('click',()=>selectPart(b.dataset.part)));
+function selectPart(id){let info=muscleCatalog.find(x=>x.key===id);if(!info&&labels[id]){focus=id;id=muscleKeyForFocus(id);info=muscleCatalog.find(x=>x.key===id);}if(!info)return;state.selected=id;focus=MUSCLE_TO_FOCUS[id]||(/chest|pec/i.test(info.label)?'chest':/quad|thigh|hamstring/i.test(info.label)?'quads':/calf|shin|soleus|gastrocnemius/i.test(info.label)?'calves':/back|lat|trap/i.test(info.label)?'back':/glute|hip/i.test(info.label)?'glutes':/abdom|oblique|intercostal/i.test(info.label)?'abs':/forearm|hand|brachioradialis/i.test(info.label)?'forearms':/deltoid|shoulder|rotator/i.test(info.label)?'shoulders':/triceps/i.test(info.label)?'triceps':/biceps/i.test(info.label)?(info.side==='left'?'left_arm':'right_arm'):'right_arm');studio.setSelected(state.selected);sync();renderMuscleList();renderWorkout();save();}
+
 $$('[data-preset]').forEach(b=>b.addEventListener('click',()=>{state.preset=b.dataset.preset;studio.setPreset(state.preset);sync();save();}));
-$$('[data-sex]').forEach(b=>b.addEventListener('click',()=>{state.sex=b.dataset.sex;studio.setSex(state.sex);sync();save();}));
+$('[data-sex]').forEach(b=>b.addEventListener('click',()=>{state.sex=b.dataset.sex;state.selected='upper_arm_muscles_r';studio.setSex(state.sex);sync();save();}));
 $('#volume').addEventListener('input',e=>{state.volume=+e.target.value;$('#volumeOut').textContent=state.volume+'%';studio.setVolume(state.volume);});$('#volume').addEventListener('change',save);
 $('#definition').addEventListener('input',e=>{state.definition=+e.target.value;$('#definitionOut').textContent=state.definition+'%';studio.setDefinition(state.definition);});$('#definition').addEventListener('change',save);
 $('#anatomyBtn').addEventListener('click',()=>{state.anatomy=!state.anatomy;studio.setAnatomy(state.anatomy);sync();save();});
@@ -47,7 +99,7 @@ const exercises={
   hamstrings:[['Romanian deadlift','Push hips back and keep weights close.','3 × 8–10','dumbbells'],['Hamstring curl','Use a controlled tempo.','3 × 10–12','gym'],['Single-leg hip hinge','Use light support and keep hips level.','2 × 8 each side','home']],
   calves:[['Standing calf raise','Pause at the top and lower slowly.','3 × 12–15','home'],['Seated calf raise','Avoid bouncing.','3 × 12–15','gym'],['Single-leg calf raise','Use a wall for balance.','2 × 10 each side','home']]
 };
-let focus=state.selected in exercises?state.selected:'right_arm';
+
 const focusNames=Object.fromEntries(parts);
 $('#focusGrid').innerHTML=parts.map(([id,name])=>'<button class="focus-btn" data-focus="'+id+'">'+name+'</button>').join('');
 function renderWorkout(){
@@ -56,7 +108,7 @@ function renderWorkout(){
   $('#exerciseList').innerHTML=list.map((x,i)=>{const key=focus+'-'+i,done=state.workoutDone.includes(key),reps=level==='beginner'?x[2].replace('3 ×','2 ×'):x[2];return '<article class="exercise"><span class="exercise-num">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+x[0]+'</h3><p>'+x[1]+'</p></div><div class="exercise-meta">'+reps+'<button class="done-btn" data-done="'+key+'">'+(done?'✓ Done':'Mark done')+'</button></div></article>';}).join('');
   $$('[data-done]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.done;state.workoutDone=state.workoutDone.includes(k)?state.workoutDone.filter(x=>x!==k):[...state.workoutDone,k];save();renderWorkout();}));
 }
-$$('[data-focus]').forEach(b=>b.addEventListener('click',()=>{focus=b.dataset.focus;selectPart(focus);renderWorkout();}));
+$('[data-focus]').forEach(b=>b.addEventListener('click',()=>{focus=b.dataset.focus;selectPart(muscleKeyForFocus(focus)||'upper_arm_muscles_r');renderWorkout();}));
 $('#experience').value=state.experience;$('#equipment').value=state.equipment;$('#experience').addEventListener('change',e=>{state.experience=e.target.value;save();renderWorkout();});$('#equipment').addEventListener('change',e=>{state.equipment=e.target.value;save();renderWorkout();});
 function calculate(){
   const age=+$('#age').value,w=+$('#weight').value,h=+$('#height').value,a=+$('#activity').value,goal=$('#goal').value,eq=$('#equation').value;
