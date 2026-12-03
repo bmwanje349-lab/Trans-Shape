@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a0e17">\n<link rel="manifest" href="./manifest.json">\n<link rel="icon" href="./icon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="./icon.svg">
 <meta name="description" content="Choose your physique goal and get a focused right-arm training and nutrition starting plan.">
 <title>Trans Shape — Goal Planner</title>
-<link rel="stylesheet" href="./styles.css?v=habit-checklist-v1">
+<link rel="stylesheet" href="./styles.css?v=checklist-reset-v1">
 </head>
 <body>
 <div class="app-shell">
@@ -47,6 +47,7 @@
   <article class="plan-hero"><p class="eyebrow">YOUR TRANSFORMATION PLAN</p><h1 id="planTitle">Build a Muscular Right Arm</h1><p id="planDescription"></p><div class="plan-tags"><span>RIGHT ARM</span><span id="planShapeTag">MUSCULAR GOAL</span></div></article>
   <section class="plan-section"><div class="section-heading"><div><p class="eyebrow">01 / MOVEMENT</p><h2>Training</h2><p>Start with controlled form and a load you can manage.</p></div><span class="section-count">4–5 MOVES</span></div><div id="exerciseList" class="plan-list"></div></section>
   <section class="plan-section nutrition-section"><div class="section-heading"><div><p class="eyebrow">02 / FUEL</p><h2>Nutrition</h2><p>Build balanced meals around accessible, nourishing foods.</p></div><span class="section-count">DAILY BASICS</span></div><div id="foodList" class="food-grid"></div><p class="nutrition-note">Food needs vary with age, body size, health and activity. These are general food ideas, not a prescribed diet or a guarantee of changing one body part.</p></section>
+  <div class="checklist-reset-wrap"><button id="resetChecklistButton" class="checklist-reset" type="button">Reset Daily Checklist</button></div>
 </section>
 
 <section id="trackerScreen" class="screen" aria-labelledby="trackerTitle" hidden>
@@ -94,6 +95,6 @@
 <div class="bottom-action" id="trackerAction" hidden><button id="saveProgressButton" class="cta" type="submit" form="progressForm">Save Progress Entry <span>✓</span></button></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="./app.js?v=habit-checklist-v1" defer></script>
+<script src="./app.js?v=checklist-reset-v1" defer></script>
 </body>
 </html>
