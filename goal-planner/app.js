@@ -87,13 +87,27 @@
   }
   function formatDate(value){
     const date=new Date(value);
-    return Number.isNaN(date.getTime())?"Saved check-in":date.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+    if(Number.isNaN(date.getTime()))return "Saved check-in";
+    const today=new Date();
+    if(date.getFullYear()===today.getFullYear()&&date.getMonth()===today.getMonth()&&date.getDate()===today.getDate())return "Today";
+    return date.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
   }
   function renderProgress(){
     const data=readProgress();
     $("#summaryCurrent").textContent=data?Number(data.currentArmCm).toFixed(1)+" cm":"—";
     $("#summaryTarget").textContent=data?Number(data.targetArmCm).toFixed(1)+" cm":"—";
     $("#summaryWeight").textContent=data?Number(data.weightKg).toFixed(1)+" kg":"—";
+    const progressFill=$("#goalProgressFill"), progressPercent=$("#goalProgressPercent"), progressMessage=$("#goalProgressMessage");
+    const current= data && Number(data.currentArmCm)>0 ? Number(data.currentArmCm) : 0;
+    const target= data && Number(data.targetArmCm)>0 ? Number(data.targetArmCm) : 0;
+    const percentage=target>0?Math.min(100,Math.max(0,(current/target)*100)):0;
+    const remaining=target>0?Math.max(0,target-current):0;
+    if(progressFill){
+      progressFill.style.width=percentage.toFixed(1)+"%";
+      progressFill.setAttribute("aria-valuenow",String(Math.round(percentage)));
+    }
+    if(progressPercent)progressPercent.textContent=target>0?Math.round(percentage)+"%":"—";
+    if(progressMessage)progressMessage.textContent=target>0?(remaining>0?remaining.toFixed(1)+" cm away from your goal":"Target reached — great work!"):"Save your measurements to see your progress to goal.";
     const history=$("#progressHistory");
     const entries=data?[...data.entries].sort((a,b)=>new Date(b.date)-new Date(a.date)):[];
     $("#historyCount").textContent=entries.length+" "+(entries.length===1?"ENTRY":"ENTRIES");
@@ -108,9 +122,11 @@
       const note=document.createElement("small");note.textContent="Right arm measurement";
       left.append(date,note);
       const values=document.createElement("div");values.className="history-values";
-      values.innerHTML='<div>Arm: <b></b> cm</div><div>Weight: <b></b> kg</div>';
-      values.querySelectorAll("b")[0].textContent=Number(entry.currentArmCm).toFixed(1);
-      values.querySelectorAll("b")[1].textContent=Number(entry.weightKg).toFixed(1);
+      values.innerHTML='<div>Current: <b></b> cm</div><div>Target: <b></b> cm</div><div>Weight: <b></b> kg</div>';
+      const valueCells=values.querySelectorAll("b");
+      valueCells[0].textContent=Number(entry.currentArmCm).toFixed(1);
+      valueCells[1].textContent=Number.isFinite(Number(entry.targetArmCm))&&entry.targetArmCm!==null?Number(entry.targetArmCm).toFixed(1):"Not recorded";
+      valueCells[2].textContent=Number(entry.weightKg).toFixed(1);
       article.append(left,values);return article;
     }));
   }
@@ -141,7 +157,7 @@
     }
     const previous=readProgress();
     const now=new Date().toISOString();
-    const entry={date:now,currentArmCm:Number(current.toFixed(1)),weightKg:Number(weight.toFixed(1))};
+    const entry={date:now,currentArmCm:Number(current.toFixed(1)),targetArmCm:Number(target.toFixed(1)),weightKg:Number(weight.toFixed(1))};
     const data={
       bodyPart:"right_arm",
       currentArmCm:entry.currentArmCm,
