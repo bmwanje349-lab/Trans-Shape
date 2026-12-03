@@ -11,7 +11,7 @@
 
 ## Écorché — detailed male muscle and skeleton model
 
-- Source: https://github.com/Charleeh/ecorche
+- Source: https://github.com/Charleeh/ecorche/tree/320805e06aee51e2e6f6b22533eb2a59d43f2d4d
 - Web model: `model/ecorche.meshopt.glb`
 - Model and derived mesh licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
 - Upstream sources: BodyParts3D © The Database Center for Life Science (CC BY 4.0) and Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0).
