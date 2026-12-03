@@ -120,7 +120,7 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
   }
   function applyPreset(){
     if(!modelRoot)return;const s=PRESETS[preset]||PRESETS.average;modelRoot.scale.set(s[0],s[1],s[2]);
-    compareRoots.forEach((r,i)=>{const f=i===0?.53:.53;r.scale.set(s[0]*f,s[1]*f,s[2]*f);});
+    if(compareRoots.length===2){const ref=PRESETS.average,target=s;compareRoots[0].scale.set(ref[0]*.52,ref[1]*.52,ref[2]*.52);compareRoots[1].scale.set(target[0]*.52,target[1]*.52,target[2]*.52);}
   }
   function setLayers(){
     if(sex==='male'&&anatomy){for(const m of skinMeshes)m.visible=false;for(const m of muscleMeshes)m.visible=true;}
@@ -132,13 +132,14 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
     if(modelRoot)modelRoot.traverse(o=>{if(o.isMesh&&o.userData.system==='skeleton')o.visible=anatomy;});
   }
   function rebuildCompare(){
-    compareRoots=[];if(!modelRoot)return;
+    compareRoots.forEach(r=>scene.remove(r));compareRoots=[];if(!modelRoot)return;
+    modelRoot.visible=!compare;
     if(compare){
       const a=modelRoot.clone(true),b=modelRoot.clone(true);
-      a.position.x=-.92;b.position.x=.92;a.scale.multiplyScalar(.52);b.scale.multiplyScalar(.52);
+      a.position.x=-.92;b.position.x=.92;
       a.traverse(o=>{if(o.isMesh&&o.material)o.material=o.material.clone();});
       b.traverse(o=>{if(o.isMesh&&o.material)o.material=o.material.clone();});
-      scene.add(a,b);compareRoots=[a,b];
+      scene.add(a,b);compareRoots=[a,b];applyPreset();
     }
   }
   async function loadModel(){
@@ -168,7 +169,7 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
   function down(e){pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture?.(e.pointerId);if(pointers.size===1){drag=true;moved=false;lastX=e.clientX;}else{drag=false;moved=true;lastPinch=distance();}}
   const distance=()=>{const p=[...pointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);};
   function move(e){if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>1){const d=distance();if(lastPinch)camera.position.z=clamp(camera.position.z+(lastPinch-d)*.014,5.2,10.8);lastPinch=d;camera.lookAt(0,.02,0);return;}if(drag){const dx=e.clientX-lastX;if(Math.abs(dx)>3)moved=true;rotation+=dx*.009;roots().forEach(g=>g.rotation.y=rotation);lastX=e.clientX;}}
-  function nearestMuscle(point){let best=null,bestD=Infinity;for(const [key,data] of muscleCenters){const world=modelRoot.localToWorld(data.center.clone()),d=world.distanceTo(point);if(d<bestD){bestD=d;best=key;}}return best;}
+  function nearestMuscle(point){let best=null,bestD=Infinity;const source=modelRoot?.children[0]||modelRoot;for(const [key,data] of muscleCenters){const world=source.localToWorld(data.center.clone()),d=world.distanceTo(point);if(d<bestD){bestD=d;best=key;}}return best;}
   function up(e){
     const tap=drag&&!moved&&pointers.size===1;pointers.delete(e.pointerId);drag=false;lastPinch=0;if(!tap||!modelRoot)return;
     const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,camera);
