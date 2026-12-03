@@ -111,26 +111,30 @@
     // Keep dates clear without exposing a misleading year from a device clock.
     return date.toLocaleDateString(undefined,{day:"numeric",month:"short"});
   }
+  function updateProgressVisual(currentValue,targetValue){
+    const current=Number(currentValue), target=Number(targetValue);
+    const validCurrent=Number.isFinite(current)&&current>0?current:0;
+    const validTarget=Number.isFinite(target)&&target>0?target:0;
+    const percentage=validTarget>0?Math.min(100,Math.max(0,(validCurrent/validTarget)*100)):0;
+    const remaining=validTarget>0?Math.max(0,validTarget-validCurrent):0;
+    const fill=$("#goalProgressFill"), track=fill?fill.parentElement:null;
+    if(fill){
+      const width=percentage.toFixed(1)+"%";
+      fill.style.setProperty("--progress-width",width);
+      fill.style.setProperty("width",width,"important");
+      if(track)track.setAttribute("aria-valuenow",String(Math.round(percentage)));
+    }
+    $("#goalProgressPercent").textContent=validTarget>0?Math.round(percentage)+"%":"—";
+    $("#goalProgressMessage").textContent=validTarget>0?(remaining>0?remaining.toFixed(1)+" cm away from your goal":"Target reached — great work!"):"Enter a current and target measurement to preview your progress.";
+    $("#summaryCurrent").textContent=validCurrent>0?validCurrent.toFixed(1)+" cm":"—";
+    $("#summaryTarget").textContent=validTarget>0?validTarget.toFixed(1)+" cm":"—";
+  }
   function renderProgress(){
     const data=readProgress();
-    $("#summaryCurrent").textContent=data?Number(data.currentArmCm).toFixed(1)+" cm":"—";
-    $("#summaryTarget").textContent=data?Number(data.targetArmCm).toFixed(1)+" cm":"—";
     $("#summaryWeight").textContent=data?Number(data.weightKg).toFixed(1)+" kg":"—";
-    const progressFill=$("#goalProgressFill"), progressTrack=progressFill?progressFill.parentElement:null, progressPercent=$("#goalProgressPercent"), progressMessage=$("#goalProgressMessage");
     const current=data&&Number(data.currentArmCm)>0?Number(data.currentArmCm):0;
     const target=data&&Number(data.targetArmCm)>0?Number(data.targetArmCm):0;
-    // Show how far the current measurement has reached toward the target.
-    // This intentionally does not reset to 0% at the first check-in:
-    // 55 cm toward a 68 cm target is 55/68 = 80.9%.
-    const percentage=target>0?Math.min(100,Math.max(0,(current/target)*100)):0;
-    const remaining=target>0?Math.max(0,target-current):0;
-    if(progressFill){
-      progressFill.style.setProperty("--progress-width",percentage.toFixed(1)+"%");
-      progressFill.style.setProperty("width",percentage.toFixed(1)+"%","important");
-      if(progressTrack)progressTrack.setAttribute("aria-valuenow",String(Math.round(percentage)));
-    }
-    if(progressPercent)progressPercent.textContent=target>0?Math.round(percentage)+"%":"—";
-    if(progressMessage)progressMessage.textContent=target>0?(remaining>0?remaining.toFixed(1)+" cm away from your goal":"Target reached — great work!"):"Save your measurements to see your progress to goal.";
+    updateProgressVisual(current,target);
     const history=$("#progressHistory");
     const entries=data?[...data.entries].sort((a,b)=>new Date(b.date)-new Date(a.date)):[];
     $("#historyCount").textContent=entries.length+" "+(entries.length===1?"ENTRY":"ENTRIES");
@@ -207,6 +211,13 @@
   $("#trackingButton").addEventListener("click",showTracker);
   $("#trackerBackButton").addEventListener("click",()=>{tracker.classList.remove("active");tracker.hidden=true;plan.hidden=false;plan.classList.add("active");trackerAction.hidden=true;planAction.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
   $("#progressForm").addEventListener("submit",saveProgress);
+  // Live preview: update the percentage and blue fill immediately as either
+  // measurement changes, without requiring a save or page refresh.
+  ["#currentArmInput","#targetArmInput"].forEach(selector=>{
+    $(selector).addEventListener("input",()=>{
+      updateProgressVisual($("#currentArmInput").value,$("#targetArmInput").value);
+    });
+  });
   try{
     const stored=JSON.parse(localStorage.getItem(storageKey)||"null");
     if(stored && stored.bodyPart==="right_arm" && getShape(stored.shapeId))selectShape(stored.shapeId,false);
