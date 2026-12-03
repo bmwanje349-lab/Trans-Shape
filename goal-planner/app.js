@@ -82,6 +82,24 @@
     try{
       const data=JSON.parse(localStorage.getItem(progressStorageKey)||"null");
       if(!data || !Array.isArray(data.entries))return null;
+      // Older Phase 2 entries did not store the target. Backfill them from
+      // the saved target so existing history remains useful after upgrading.
+      let migrated=false;
+      data.entries.forEach(entry=>{
+        if(entry.targetArmCm==null && Number(data.targetArmCm)>0){
+          entry.targetArmCm=Number(data.targetArmCm);
+          migrated=true;
+        }
+      });
+      // Use the earliest recorded arm size as the starting point for progress.
+      if(!(Number(data.startArmCm)>0) && data.entries.length){
+        const earliest=[...data.entries].sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
+        if(Number(earliest.currentArmCm)>0){
+          data.startArmCm=Number(earliest.currentArmCm);
+          migrated=true;
+        }
+      }
+      if(migrated)localStorage.setItem(progressStorageKey,JSON.stringify(data));
       return data;
     }catch(error){return null;}
   }
@@ -90,7 +108,8 @@
     if(Number.isNaN(date.getTime()))return "Saved check-in";
     const today=new Date();
     if(date.getFullYear()===today.getFullYear()&&date.getMonth()===today.getMonth()&&date.getDate()===today.getDate())return "Today";
-    return date.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+    // Keep dates clear without exposing a misleading year from a device clock.
+    return date.toLocaleDateString(undefined,{day:"numeric",month:"short"});
   }
   function renderProgress(){
     const data=readProgress();
@@ -98,9 +117,14 @@
     $("#summaryTarget").textContent=data?Number(data.targetArmCm).toFixed(1)+" cm":"—";
     $("#summaryWeight").textContent=data?Number(data.weightKg).toFixed(1)+" kg":"—";
     const progressFill=$("#goalProgressFill"), progressTrack=progressFill?progressFill.parentElement:null, progressPercent=$("#goalProgressPercent"), progressMessage=$("#goalProgressMessage");
-    const current= data && Number(data.currentArmCm)>0 ? Number(data.currentArmCm) : 0;
-    const target= data && Number(data.targetArmCm)>0 ? Number(data.targetArmCm) : 0;
-    const percentage=target>0?Math.min(100,Math.max(0,(current/target)*100)):0;
+    const current=data&&Number(data.currentArmCm)>0?Number(data.currentArmCm):0;
+    const target=data&&Number(data.targetArmCm)>0?Number(data.targetArmCm):0;
+    const start=data&&Number(data.startArmCm)>0?Number(data.startArmCm):current;
+    const totalGain=target-start;
+    const gained=current-start;
+    // Progress measures improvement from the first check-in, not the raw
+    // current/target ratio: the first saved measurement therefore starts at 0%.
+    const percentage=target>0?(totalGain>0?Math.min(100,Math.max(0,(gained/totalGain)*100)):(current>=target?100:0)):0;
     const remaining=target>0?Math.max(0,target-current):0;
     if(progressFill){
       progressFill.style.width=percentage.toFixed(1)+"%";
@@ -157,9 +181,11 @@
     }
     const previous=readProgress();
     const now=new Date().toISOString();
+    const startingArm=previous&&Number(previous.startArmCm)>0?Number(previous.startArmCm):(previous&&previous.entries&&previous.entries.length?Number(previous.entries[0].currentArmCm):current);
     const entry={date:now,currentArmCm:Number(current.toFixed(1)),targetArmCm:Number(target.toFixed(1)),weightKg:Number(weight.toFixed(1))};
     const data={
       bodyPart:"right_arm",
+      startArmCm:startingArm,
       currentArmCm:entry.currentArmCm,
       targetArmCm:Number(target.toFixed(1)),
       weightKg:entry.weightKg,
