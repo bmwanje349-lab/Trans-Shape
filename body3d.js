@@ -5,8 +5,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const OPEN_BASE='https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/';
 const OPEN_CATALOG='https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/catalog.json';
-const ECORCHE_MODEL='https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.meshopt.glb';
-const ECORCHE_CATALOG='https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.structures.json';
+const ECORCHE_MODEL='https://cdn.jsdelivr.net/gh/Charleeh/ecorche@320805e06aee51e2e6f6b22533eb2a59d43f2d4d/model/ecorche.meshopt.glb';
+const ECORCHE_CATALOG='https://cdn.jsdelivr.net/gh/Charleeh/ecorche@320805e06aee51e2e6f6b22533eb2a59d43f2d4d/model/ecorche.structures.json';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const PRESETS={lean:[.94,1.015,.96],slim:[.97,1,.98],average:[1,1,1],athletic:[1.035,1,1.02],muscular:[1.075,1,1.045],large:[1.11,1,1.07]};
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
