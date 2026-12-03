@@ -8,11 +8,12 @@
   ];
   const $ = (selector) => document.querySelector(selector);
   const cards = [...document.querySelectorAll(".shape-card")];
-  const picker = $("#pickerScreen"), plan = $("#planScreen");
-  const pickerAction = $("#pickerAction"), planAction = $("#planAction");
+  const picker = $("#pickerScreen"), plan = $("#planScreen"), tracker = $("#trackerScreen");
+  const pickerAction = $("#pickerAction"), planAction = $("#planAction"), trackerAction = $("#trackerAction");
   const continueButton = $("#continueButton");
   let selectedId = null, toastTimer = null;
   const storageKey = "transshape_goal";
+  const progressStorageKey = "transshape_progress";
   function getShape(id){return SHAPES.find(shape => shape.id === id);}
   function showToast(message){
     const toast = $("#toast");
@@ -72,14 +73,99 @@
   }
   function showPicker(){
     plan.classList.remove("active");plan.hidden=true;
+    tracker.classList.remove("active");tracker.hidden=true;
     picker.hidden=false;picker.classList.add("active");
-    planAction.hidden=true;pickerAction.hidden=false;
+    planAction.hidden=true;trackerAction.hidden=true;pickerAction.hidden=false;
     window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function readProgress(){
+    try{
+      const data=JSON.parse(localStorage.getItem(progressStorageKey)||"null");
+      if(!data || !Array.isArray(data.entries))return null;
+      return data;
+    }catch(error){return null;}
+  }
+  function formatDate(value){
+    const date=new Date(value);
+    return Number.isNaN(date.getTime())?"Saved check-in":date.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+  }
+  function renderProgress(){
+    const data=readProgress();
+    $("#summaryCurrent").textContent=data?Number(data.currentArmCm).toFixed(1)+" cm":"—";
+    $("#summaryTarget").textContent=data?Number(data.targetArmCm).toFixed(1)+" cm":"—";
+    $("#summaryWeight").textContent=data?Number(data.weightKg).toFixed(1)+" kg":"—";
+    const history=$("#progressHistory");
+    const entries=data?[...data.entries].sort((a,b)=>new Date(b.date)-new Date(a.date)):[];
+    $("#historyCount").textContent=entries.length+" "+(entries.length===1?"ENTRY":"ENTRIES");
+    if(!entries.length){
+      history.innerHTML='<p class="history-empty">No check-ins yet. Save your first measurement above.</p>';
+      return;
+    }
+    history.replaceChildren(...entries.slice(0,12).map(entry=>{
+      const article=document.createElement("article");article.className="history-entry";
+      const left=document.createElement("div");
+      const date=document.createElement("strong");date.textContent=formatDate(entry.date);
+      const note=document.createElement("small");note.textContent="Right arm measurement";
+      left.append(date,note);
+      const values=document.createElement("div");values.className="history-values";
+      values.innerHTML='<div>Arm: <b></b> cm</div><div>Weight: <b></b> kg</div>';
+      values.querySelectorAll("b")[0].textContent=Number(entry.currentArmCm).toFixed(1);
+      values.querySelectorAll("b")[1].textContent=Number(entry.weightKg).toFixed(1);
+      article.append(left,values);return article;
+    }));
+  }
+  function showTracker(){
+    const data=readProgress();
+    $("#currentArmInput").value=data?data.currentArmCm:"";
+    $("#targetArmInput").value=data?data.targetArmCm:"";
+    $("#weightInput").value=data?data.weightKg:"";
+    $("#formError").hidden=true;
+    plan.classList.remove("active");plan.hidden=true;
+    picker.classList.remove("active");picker.hidden=true;
+    tracker.hidden=false;tracker.classList.add("active");
+    pickerAction.hidden=true;planAction.hidden=true;trackerAction.hidden=false;
+    renderProgress();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function saveProgress(event){
+    event.preventDefault();
+    const current=Number($("#currentArmInput").value);
+    const target=Number($("#targetArmInput").value);
+    const weight=Number($("#weightInput").value);
+    const error=$("#formError");
+    if(!Number.isFinite(current)||current<5||current>100||
+       !Number.isFinite(target)||target<5||target>100||
+       !Number.isFinite(weight)||weight<20||weight>400){
+      error.textContent="Enter valid measurements: arm sizes from 5–100 cm and body weight from 20–400 kg.";
+      error.hidden=false;return;
+    }
+    const previous=readProgress();
+    const now=new Date().toISOString();
+    const entry={date:now,currentArmCm:Number(current.toFixed(1)),weightKg:Number(weight.toFixed(1))};
+    const data={
+      bodyPart:"right_arm",
+      currentArmCm:entry.currentArmCm,
+      targetArmCm:Number(target.toFixed(1)),
+      weightKg:entry.weightKg,
+      updatedAt:now,
+      entries:previous&&Array.isArray(previous.entries)?[...previous.entries,entry]:[entry]
+    };
+    try{
+      localStorage.setItem(progressStorageKey,JSON.stringify(data));
+      error.hidden=true;
+      renderProgress();
+      showToast("Progress entry saved");
+    }catch(storageError){
+      error.textContent="Your browser could not save this entry. Check available device storage and try again.";
+      error.hidden=false;
+    }
   }
   cards.forEach(card=>card.addEventListener("click",()=>selectShape(card.dataset.shape)));
   continueButton.addEventListener("click",showPlan);
   $("#backButton").addEventListener("click",showPicker);
-  $("#trackingButton").addEventListener("click",()=>showToast("Progress tracking is coming next"));
+  $("#trackingButton").addEventListener("click",showTracker);
+  $("#trackerBackButton").addEventListener("click",()=>{tracker.classList.remove("active");tracker.hidden=true;plan.hidden=false;plan.classList.add("active");trackerAction.hidden=true;planAction.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
+  $("#progressForm").addEventListener("submit",saveProgress);
   try{
     const stored=JSON.parse(localStorage.getItem(storageKey)||"null");
     if(stored && stored.bodyPart==="right_arm" && getShape(stored.shapeId))selectShape(stored.shapeId,false);
