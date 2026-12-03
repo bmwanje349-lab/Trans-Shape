@@ -97,14 +97,14 @@
     $("#summaryCurrent").textContent=data?Number(data.currentArmCm).toFixed(1)+" cm":"—";
     $("#summaryTarget").textContent=data?Number(data.targetArmCm).toFixed(1)+" cm":"—";
     $("#summaryWeight").textContent=data?Number(data.weightKg).toFixed(1)+" kg":"—";
-    const progressFill=$("#goalProgressFill"), progressPercent=$("#goalProgressPercent"), progressMessage=$("#goalProgressMessage");
+    const progressFill=$("#goalProgressFill"), progressTrack=progressFill?progressFill.parentElement:null, progressPercent=$("#goalProgressPercent"), progressMessage=$("#goalProgressMessage");
     const current= data && Number(data.currentArmCm)>0 ? Number(data.currentArmCm) : 0;
     const target= data && Number(data.targetArmCm)>0 ? Number(data.targetArmCm) : 0;
     const percentage=target>0?Math.min(100,Math.max(0,(current/target)*100)):0;
     const remaining=target>0?Math.max(0,target-current):0;
     if(progressFill){
       progressFill.style.width=percentage.toFixed(1)+"%";
-      progressFill.setAttribute("aria-valuenow",String(Math.round(percentage)));
+      if(progressTrack)progressTrack.setAttribute("aria-valuenow",String(Math.round(percentage)));
     }
     if(progressPercent)progressPercent.textContent=target>0?Math.round(percentage)+"%":"—";
     if(progressMessage)progressMessage.textContent=target>0?(remaining>0?remaining.toFixed(1)+" cm away from your goal":"Target reached — great work!"):"Save your measurements to see your progress to goal.";
