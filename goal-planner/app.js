@@ -263,6 +263,12 @@
   }
   cards.forEach(card=>card.addEventListener("click",()=>selectShape(card.dataset.shape)));
   continueButton.addEventListener("click",showPlan);
+  $("#resetChecklistButton").addEventListener("click",()=>{
+    if(!selectedId)return;
+    saveHabitState(selectedId,{});
+    renderPlan(getShape(selectedId));
+    showToast("Daily checklist reset");
+  });
   $("#backButton").addEventListener("click",showPicker);
   $("#trackingButton").addEventListener("click",showTracker);
   $("#trackerBackButton").addEventListener("click",()=>{tracker.classList.remove("active");tracker.hidden=true;plan.hidden=false;plan.classList.add("active");trackerAction.hidden=true;planAction.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
