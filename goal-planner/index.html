@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e17">
+<meta name="description" content="Choose your physique goal and get a focused right-arm training and nutrition starting plan.">
+<title>Trans Shape — Goal Planner</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app-shell">
+<header class="brandbar">
+  <a class="brand" href="./" aria-label="Trans Shape home"><span class="brand-mark">TS</span><span>Trans<span>Shape</span></span></a>
+  <span class="private-label"><i></i> YOUR PERSONAL PLAN</span>
+</header>
+<main>
+<section id="pickerScreen" class="screen active" aria-labelledby="pickerTitle">
+  <div class="progress" aria-label="Step 1 of 4"><span class="current"></span><span></span><span></span><span></span></div>
+  <p class="eyebrow">STEP 1 OF 4</p>
+  <h1 id="pickerTitle">Choose your arm goal</h1>
+  <p class="intro">Pick the shape you want your right arm to work towards. We’ll build a focused starting plan around it.</p>
+  <section class="arm-panel" aria-label="Right arm illustration">
+    <div class="arm-glow"></div>
+    <svg class="arm-art" viewBox="0 0 260 250" role="img" aria-label="Stylised right arm silhouette">
+      <defs><linearGradient id="armGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00d4ff"/><stop offset="1" stop-color="#1767ff"/></linearGradient><linearGradient id="armShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8f7ff" stop-opacity=".75"/><stop offset="1" stop-color="#00a6ff" stop-opacity=".05"/></linearGradient></defs>
+      <path d="M93 25c-10 5-16 17-15 30l6 38c2 12-1 22-8 33l-29 47c-7 12-4 27 7 35 12 8 27 5 35-7l40-57c11-15 15-31 12-49l-5-34c-2-17-15-31-32-36z" fill="url(#armGradient)" opacity=".95"/>
+      <path d="M91 28c-4 14 1 28 11 36 10 8 21 9 32 4l7 42c3 17-2 33-12 47l-34 48c-5 7-15 9-22 4l-2-2 39-57c10-15 13-30 10-48l-6-39c-1-10-10-18-20-19z" fill="url(#armShade)" opacity=".7"/>
+      <path d="M76 93c17 9 39 10 58 0M49 177c16 8 32 7 45-2" fill="none" stroke="#d8fbff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+      <path d="M89 25c-9-9-8-17 0-21 7-4 16 1 19 8l4 12M48 203c-8 10-7 20 2 25 8 5 17 2 22-6" fill="none" stroke="#00d4ff" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="arm-caption"><strong>Right Arm</strong><span>Select a target shape below</span></div>
+    <span class="arm-coordinate">01 / FOCUS REGION</span>
+  </section>
+  <div class="section-heading"><div><h2>Target shape</h2><p>Choose the direction that feels right for you.</p></div><span>Tap to select</span></div>
+  <div id="shapeGrid" class="shape-grid" role="group" aria-label="Choose a target shape">
+    <button class="shape-card" data-shape="slim" aria-pressed="false"><span class="shape-check">✓</span><span class="shape-icon slim-icon"><i></i></span><strong>Slim</strong><small>Leaner, tighter</small></button>
+    <button class="shape-card" data-shape="medium" aria-pressed="false"><span class="shape-check">✓</span><span class="shape-icon medium-icon"><i></i></span><strong>Medium</strong><small>Balanced, athletic</small></button>
+    <button class="shape-card" data-shape="muscular" aria-pressed="false"><span class="shape-check">✓</span><span class="shape-icon muscular-icon"><i></i></span><strong>Muscular</strong><small>Bigger, stronger</small></button>
+    <button class="shape-card" data-shape="lean" aria-pressed="false"><span class="shape-check">✓</span><span class="shape-icon lean-icon"><i></i></span><strong>Lean</strong><small>Cut and defined</small></button>
+  </div>
+</section>
+<section id="planScreen" class="screen" aria-labelledby="planTitle" hidden>
+  <div class="progress" aria-label="Step 2 of 4"><span class="done"></span><span class="current"></span><span></span><span></span></div>
+  <p class="eyebrow">STEP 2 OF 4</p>
+  <button id="backButton" class="back-button" type="button">← <span>Back to goals</span></button>
+  <article class="plan-hero"><p class="eyebrow">YOUR TRANSFORMATION PLAN</p><h1 id="planTitle">Build a Muscular Right Arm</h1><p id="planDescription"></p><div class="plan-tags"><span>RIGHT ARM</span><span id="planShapeTag">MUSCULAR GOAL</span></div></article>
+  <section class="plan-section"><div class="section-heading"><div><p class="eyebrow">01 / MOVEMENT</p><h2>Training</h2><p>Start with controlled form and a load you can manage.</p></div><span class="section-count">4–5 MOVES</span></div><div id="exerciseList" class="plan-list"></div></section>
+  <section class="plan-section nutrition-section"><div class="section-heading"><div><p class="eyebrow">02 / FUEL</p><h2>Nutrition</h2><p>Build balanced meals around accessible, nourishing foods.</p></div><span class="section-count">DAILY BASICS</span></div><div id="foodList" class="food-grid"></div><p class="nutrition-note">Food needs vary with age, body size, health and activity. These are general food ideas, not a prescribed diet or a guarantee of changing one body part.</p></section>
+</section>
+</main>
+<div class="bottom-action" id="pickerAction"><button id="continueButton" class="cta" type="button" disabled>Continue to Plan <span>→</span></button></div>
+<div class="bottom-action" id="planAction" hidden><button id="trackingButton" class="cta" type="button">Start Tracking Progress <span>→</span></button></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="./app.js" defer></script>
+</body>
+</html>
