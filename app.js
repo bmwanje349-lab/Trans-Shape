@@ -46,11 +46,15 @@ function renderMuscleList(){
   $('#partGrid').innerHTML=rows.map(x=>'<button class="part-btn" data-part="'+x.key+'" title="'+x.label.replace(/"/g,'&quot;')+'">'+x.label+'</button>').join('')||'<p class="fine">No muscles match that search.</p>';
   $$('#partGrid [data-part]').forEach(b=>b.classList.toggle('active',b.dataset.part===state.selected));
 }
+function set3dControlsEnabled(enabled){
+  $$('[data-sex],[data-preset],[data-camera],[data-view]').forEach(el=>el.disabled=!enabled);
+  ['#volume','#definition','#anatomyBtn','#resetView','#saveDesign','#goCompare'].forEach(sel=>{const el=$(sel);if(el)el.disabled=!enabled;});
+}
 function onModelStatus(info){
   const el=$('#modelStatus');if(!el)return;
   el.textContent=info.message+(info.progress!==null&&info.progress!==undefined?' · '+Math.round(info.progress)+'%':'');
   el.classList.toggle('error',!!info.error);el.hidden=!info.message;
-  $('#canvasFallback').hidden=!info.error;
+  $('#canvasFallback').hidden=!info.error;set3dControlsEnabled(!info.error);
 }
 function onMuscleCatalog(items){
   muscleCatalog=items||[];
@@ -63,7 +67,7 @@ function onMuscleCatalog(items){
 $('#muscleSearch').addEventListener('input',renderMuscleList);
 $('#partGrid').addEventListener('click',e=>{const b=e.target.closest('[data-part]');if(b)selectPart(b.dataset.part);});
 let studio={setSex(){},setPreset(){},setSelected(){},setVolume(){},setDefinition(){},setAnatomy(){},setCompare(){},setCamera(){},reset(){}};
-try{const probe=document.createElement('canvas').getContext('webgl2');if(!probe)throw new Error('WebGL 2 is unavailable');probe.getExtension('WEBGL_lose_context')?.loseContext();studio=createBodyStudio($('#bodyCanvas'),selectPart,onModelStatus,onMuscleCatalog);}catch(e){console.warn('3D viewer unavailable:',e.message);const status=$('#modelStatus');status.textContent='3D rendering is unavailable in this browser. Enable WebGL 2 or open Trans Shape in Chrome.';status.classList.add('error');status.hidden=false;$('#canvasFallback').hidden=false;}
+try{const probe=document.createElement('canvas').getContext('webgl2');if(!probe)throw new Error('WebGL 2 is unavailable');probe.getExtension('WEBGL_lose_context')?.loseContext();studio=createBodyStudio($('#bodyCanvas'),selectPart,onModelStatus,onMuscleCatalog);}catch(e){console.warn('3D viewer unavailable:',e.message);const status=$('#modelStatus');status.textContent='3D rendering is unavailable in this browser. Enable WebGL 2 or open Trans Shape in Chrome.';status.classList.add('error');status.hidden=false;$('#canvasFallback').hidden=false;set3dControlsEnabled(false);}
 function sync(){
   const selectedInfo=muscleCatalog.find(x=>x.key===state.selected);$('#selectedPart').textContent=selectedInfo?.label||labels[state.selected]||'Full body';$('#selectedSide').textContent=(selectedInfo?.side||'both').toUpperCase();
   $('#volume').value=state.volume;$('#volumeOut').textContent=state.volume+'%';$('#definition').value=state.definition;$('#definitionOut').textContent=state.definition+'%';
