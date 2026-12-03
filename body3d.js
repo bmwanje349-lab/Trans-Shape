@@ -97,25 +97,40 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
   function morphMuscle(){
     clearMorph();if(!modelRoot||!selected||volume===100)return;
     const amount=(volume-100)/100;
-    for(const mesh of muscleMeshes.filter(m=>m.userData.partId===selected)){
+    const targets=anatomy?muscleMeshes.filter(m=>m.userData.partId===selected):skinMeshes;
+    for(const mesh of targets){
       const original=mesh.geometry,geometry=original.clone();mesh.geometry=geometry;
-      const pos=geometry.attributes.position,base=pos.array.slice(),box=geometry.boundingBox||new THREE.Box3().setFromBufferAttribute(pos,0);
-      if(!geometry.boundingBox)geometry.boundingBox=box;
-      const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
-      const axis=size.x>=size.y&&size.x>=size.z?'x':size.y>=size.z?'y':'z';
-      const maxAxis=Math.max(size[axis],.001),radial=axis==='x'?['y','z']:axis==='y'?['x','z']:['x','y'];
-      for(let i=0;i<pos.count;i++){
-        const x=base[i*3],y=base[i*3+1],z=base[i*3+2],p={x,y,z};
-        const along=Math.abs((p[axis]-center[axis])/maxAxis),taper=clamp(1-Math.pow(along*1.7,3),0,1);
-        const f=1+amount*.34*taper;
-        p[radial[0]]=center[radial[0]]+(p[radial[0]]-center[radial[0]])*f;
-        p[radial[1]]=center[radial[1]]+(p[radial[1]]-center[radial[1]])*f;
-        pos.setXYZ(i,p.x,p.y,p.z);
+      const pos=geometry.attributes.position,base=pos.array.slice();
+      if(!geometry.boundingBox)geometry.computeBoundingBox();
+      const box=geometry.boundingBox,size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+      if(!anatomy&&muscleCenters.has(selected)){
+        const rawRoot=modelRoot.children[0],worldCenter=rawRoot.localToWorld(muscleCenters.get(selected).center.clone());
+        const localCenter=mesh.worldToLocal(worldCenter.clone());
+        const muscleSize=muscleCenters.get(selected).size;
+        const radius=Math.max(.055,muscleSize.length()*.48);
+        const normal=geometry.attributes.normal;
+        for(let i=0;i<pos.count;i++){
+          const p=new THREE.Vector3(base[i*3],base[i*3+1],base[i*3+2]);
+          const d=p.distanceTo(localCenter),weight=Math.exp(-(d*d)/(radius*radius*1.15));
+          if(weight>.015&&normal){const push=amount*.045*weight;p.addScaledVector(new THREE.Vector3(normal.getX(i),normal.getY(i),normal.getZ(i)),push);pos.setXYZ(i,p.x,p.y,p.z);}
+        }
+      }else{
+        const axis=size.x>=size.y&&size.x>=size.z?'x':size.y>=size.z?'y':'z';
+        const maxAxis=Math.max(size[axis],.001),radial=axis==='x'?['y','z']:axis==='y'?['x','z']:['x','y'];
+        for(let i=0;i<pos.count;i++){
+          const x=base[i*3],y=base[i*3+1],z=base[i*3+2],p={x,y,z};
+          const along=Math.abs((p[axis]-center[axis])/maxAxis),taper=clamp(1-Math.pow(along*1.7,3),0,1);
+          const f=1+amount*.34*taper;
+          p[radial[0]]=center[radial[0]]+(p[radial[0]]-center[radial[0]])*f;
+          p[radial[1]]=center[radial[1]]+(p[radial[1]]-center[radial[1]])*f;
+          pos.setXYZ(i,p.x,p.y,p.z);
+        }
       }
       pos.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere();activeMorph.push({mesh,original});
     }
   }
   function styleSelection(){
+    for(const skin of skinMeshes){if(skin.material)skin.material.roughness=clamp(.68-definition*.0025,.38,.68);}
     for(const m of muscleMeshes){const mat=m.userData.baseMaterial;if(!mat)continue;const active=m.userData.partId===selected;mat.emissive.set(active?'#5bd6b1':'#210707');mat.emissiveIntensity=active?.48:.035;mat.roughness=clamp(.78-definition*.003,.42,.78);}
   }
   function applyPreset(){
