@@ -44,7 +44,7 @@ function renderMuscleList(){
   const q=($('#muscleSearch')?.value||'').trim().toLowerCase();
   const rows=muscleCatalog.filter(x=>!q||x.label.toLowerCase().includes(q)||String(x.layer||'').toLowerCase().includes(q));
   $('#partGrid').innerHTML=rows.map(x=>'<button class="part-btn" data-part="'+x.key+'" title="'+x.label.replace(/"/g,'&quot;')+'">'+x.label+'</button>').join('')||'<p class="fine">No muscles match that search.</p>';
-  $('#partGrid [data-part]').forEach(b=>b.classList.toggle('active',b.dataset.part===state.selected));
+  $$('#partGrid [data-part]').forEach(b=>b.classList.toggle('active',b.dataset.part===state.selected));
 }
 function onModelStatus(info){
   const el=$('#modelStatus');if(!el)return;
@@ -67,7 +67,7 @@ try{studio=createBodyStudio($('#bodyCanvas'),selectPart,onModelStatus,onMuscleCa
 function sync(){
   const selectedInfo=muscleCatalog.find(x=>x.key===state.selected);$('#selectedPart').textContent=selectedInfo?.label||labels[state.selected]||'Full body';$('#selectedSide').textContent=(selectedInfo?.side||'both').toUpperCase();
   $('#volume').value=state.volume;$('#volumeOut').textContent=state.volume+'%';$('#definition').value=state.definition;$('#definitionOut').textContent=state.definition+'%';
-  $$('.part-btn').forEach(b=>b.classList.toggle('active',b.dataset.part===state.selected));$$('[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===state.preset));$$('[data-sex]').forEach(b=>b.classList.toggle('active',b.dataset.sex===state.sex));
+  $$('.part-btn').forEach(b=>b.classList.toggle('active',b.dataset.part===state.selected));$$('[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===state.preset));$$$('[data-sex]').forEach(b=>b.classList.toggle('active',b.dataset.sex===state.sex));
   $('#modelTitle').textContent=state.preset[0].toUpperCase()+state.preset.slice(1)+' physique';$('#anatomyState').textContent=state.anatomy?'ON':'OFF';
 }
 function selectPart(id){let info=muscleCatalog.find(x=>x.key===id);if(!info&&labels[id]){focus=id;id=muscleKeyForFocus(id);info=muscleCatalog.find(x=>x.key===id);}if(!info)return;state.selected=id;focus=MUSCLE_TO_FOCUS[id]||(/chest|pec/i.test(info.label)?'chest':/quad|thigh|hamstring/i.test(info.label)?'quads':/calf|shin|soleus|gastrocnemius/i.test(info.label)?'calves':/back|lat|trap/i.test(info.label)?'back':/glute|hip/i.test(info.label)?'glutes':/abdom|oblique|intercostal/i.test(info.label)?'abs':/forearm|hand|brachioradialis/i.test(info.label)?'forearms':/deltoid|shoulder|rotator/i.test(info.label)?'shoulders':/triceps/i.test(info.label)?'triceps':/biceps/i.test(info.label)?(info.side==='left'?'left_arm':'right_arm'):'right_arm');studio.setSelected(state.selected);sync();renderMuscleList();renderWorkout();save();}
@@ -103,7 +103,7 @@ const exercises={
 const focusNames=Object.fromEntries(parts);
 $('#focusGrid').innerHTML=parts.map(([id,name])=>'<button class="focus-btn" data-focus="'+id+'">'+name+'</button>').join('');
 function renderWorkout(){
-  const level=$('#experience').value,equip=$('#equipment').value;$$('[data-focus]').forEach(b=>b.classList.toggle('active',b.dataset.focus===focus));$('#workoutTitle').textContent=(focusNames[focus]||'Training')+' development';
+  const level=$('#experience').value,equip=$('#equipment').value;$$$('[data-focus]').forEach(b=>b.classList.toggle('active',b.dataset.focus===focus));$('#workoutTitle').textContent=(focusNames[focus]||'Training')+' development';
   let list=(exercises[focus]||exercises.right_arm).filter(x=>equip==='gym'||(equip==='dumbbells'?x[3]!=='gym':x[3]==='home'));if(!list.length)list=(exercises[focus]||exercises.right_arm).slice(0,2);if(level==='beginner')list=list.slice(0,2);
   $('#exerciseList').innerHTML=list.map((x,i)=>{const key=focus+'-'+i,done=state.workoutDone.includes(key),reps=level==='beginner'?x[2].replace('3 ×','2 ×'):x[2];return '<article class="exercise"><span class="exercise-num">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+x[0]+'</h3><p>'+x[1]+'</p></div><div class="exercise-meta">'+reps+'<button class="done-btn" data-done="'+key+'">'+(done?'✓ Done':'Mark done')+'</button></div></article>';}).join('');
   $$('[data-done]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.done;state.workoutDone=state.workoutDone.includes(k)?state.workoutDone.filter(x=>x!==k):[...state.workoutDone,k];save();renderWorkout();}));
