@@ -111,12 +111,14 @@
     // Keep dates clear without exposing a misleading year from a device clock.
     return date.toLocaleDateString(undefined,{day:"numeric",month:"short"});
   }
-  function updateProgressVisual(currentValue,targetValue){
+  function updateProgressVisual(currentValue,targetValue,startValue){
     const current=Number(currentValue), target=Number(targetValue);
     const validCurrent=Number.isFinite(current)&&current>0?current:0;
     const validTarget=Number.isFinite(target)&&target>0?target:0;
-    const percentage=validTarget>0?Math.min(100,Math.max(0,(validCurrent/validTarget)*100)):0;
-    const remaining=validTarget>0?Math.max(0,validTarget-validCurrent):0;
+    const start=Number.isFinite(Number(startValue))&&Number(startValue)>0?Number(startValue):validCurrent;
+    const span=validTarget-start;
+    const percentage=validTarget>0?(Math.abs(span)<0.000001?(validCurrent===validTarget?100:0):Math.min(100,Math.max(0,((validCurrent-start)/span)*100))):0;
+    const remaining=validTarget>0?Math.abs(validTarget-validCurrent):0;
     const fill=$("#goalProgressFill"), track=fill?fill.parentElement:null;
     if(fill){
       const width=percentage.toFixed(1)+"%";
@@ -148,7 +150,7 @@
     $("#summaryWeight").textContent=data?Number(data.weightKg).toFixed(1)+" kg":"—";
     const current=data&&Number(data.currentArmCm)>0?Number(data.currentArmCm):0;
     const target=data&&Number(data.targetArmCm)>0?Number(data.targetArmCm):0;
-    updateProgressVisual(current,target);
+    updateProgressVisual(current,target,data&&Number(data.startArmCm)>0?Number(data.startArmCm):current);
     const history=$("#progressHistory");
     const entries=data?[...data.entries].sort((a,b)=>new Date(b.date)-new Date(a.date)):[];
     $("#historyCount").textContent=entries.length+" "+(entries.length===1?"ENTRY":"ENTRIES");
@@ -229,7 +231,9 @@
   // measurement changes, without requiring a save or page refresh.
   ["#currentArmInput","#targetArmInput"].forEach(selector=>{
     $(selector).addEventListener("input",()=>{
-      updateProgressVisual($("#currentArmInput").value,$("#targetArmInput").value);
+      const saved=readProgress();
+      const current=$("#currentArmInput").value;
+      updateProgressVisual(current,$("#targetArmInput").value,saved&&Number(saved.startArmCm)>0?Number(saved.startArmCm):current);
     });
   });
   try{
