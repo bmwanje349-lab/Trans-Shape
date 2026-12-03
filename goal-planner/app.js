@@ -120,9 +120,23 @@
     const fill=$("#goalProgressFill"), track=fill?fill.parentElement:null;
     if(fill){
       const width=percentage.toFixed(1)+"%";
+      // Drive the real fill element directly and keep it visibly blue.
       fill.style.setProperty("--progress-width",width);
+      fill.style.setProperty("display","block","important");
+      fill.style.setProperty("position","absolute","important");
+      fill.style.setProperty("left","0","important");
+      fill.style.setProperty("top","0","important");
+      fill.style.setProperty("bottom","0","important");
+      fill.style.setProperty("height","100%","important");
       fill.style.setProperty("width",width,"important");
-      if(track)track.setAttribute("aria-valuenow",String(Math.round(percentage)));
+      fill.style.setProperty("background","#00d4ff","important");
+      fill.style.setProperty("background-image","linear-gradient(90deg,#00d4ff 0%,#0066ff 100%)","important");
+      fill.style.setProperty("opacity","1","important");
+      fill.style.setProperty("visibility","visible","important");
+      if(track){
+        track.setAttribute("aria-valuenow",String(Math.round(percentage)));
+        track.setAttribute("aria-valuetext",Math.round(percentage)+" percent");
+      }
     }
     $("#goalProgressPercent").textContent=validTarget>0?Math.round(percentage)+"%":"—";
     $("#goalProgressMessage").textContent=validTarget>0?(remaining>0?remaining.toFixed(1)+" cm away from your goal":"Target reached — great work!"):"Enter a current and target measurement to preview your progress.";
