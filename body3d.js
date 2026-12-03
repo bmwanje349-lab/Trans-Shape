@@ -136,7 +136,7 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
     modelRoot.visible=!compare;
     if(compare){
       const a=modelRoot.clone(true),b=modelRoot.clone(true);
-      a.position.x=-.92;b.position.x=.92;
+      a.visible=true;b.visible=true;a.position.x=-.92;b.position.x=.92;
       a.traverse(o=>{if(o.isMesh&&o.material)o.material=o.material.clone();});
       b.traverse(o=>{if(o.isMesh&&o.material)o.material=o.material.clone();});
       scene.add(a,b);compareRoots=[a,b];applyPreset();
