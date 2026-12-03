@@ -21,9 +21,9 @@ https://bmwanje349-lab.github.io/Trans-Shape/
 The anatomical GLB files and their catalogues are loaded from jsDelivr at runtime:
 
 - Open Anatomy 3D 0.1.0: https://www.npmjs.com/package/open-anatomy-3d
-- Écorché: https://github.com/Charleeh/ecorche
+- Écorché: https://github.com/Charleeh/ecorche/tree/320805e06aee51e2e6f6b22533eb2a59d43f2d4d
 
-The first anatomy load requires an internet connection. The app shell can be cached by the service worker, but the large external 3D models are not currently guaranteed to be available offline.
+The first anatomy load requires an internet connection. The service worker caches the anatomical GLB files and catalogues after a successful download, so repeat visits can work offline while the browser retains that cache. Browser storage eviction can still remove cached assets.
 
 ## Attribution and licences
 
