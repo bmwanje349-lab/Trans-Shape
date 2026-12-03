@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091116">
+<meta name="description" content="Design a physique goal, explore your muscles in 3D, train with purpose and track your progress.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<title>TRANS SHAPE — Body Design Studio</title>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+  <a class="brand" href="./" aria-label="Trans Shape home"><span class="brand-mark"><i></i><i></i><i></i></span><span>TRANS<span class="brand-light">SHAPE</span></span></a>
+  <nav class="desktop-nav" aria-label="Main navigation">
+    <button class="nav active" data-page="studio">3D Studio</button><button class="nav" data-page="coach">Coach</button><button class="nav" data-page="nutrition">Nutrition</button><button class="nav" data-page="progress">Progress</button><button class="nav" data-page="scan">Photo baseline</button>
+  </nav>
+  <div class="top-actions"><span class="local-pill"><i></i> Private on device</span><button id="installBtn" class="icon-btn" hidden aria-label="Install app">↓</button></div>
+</header>
+<main>
+<section class="page active" id="page-studio">
+  <div class="hero"><div><p class="eyebrow">YOUR BODY. YOUR DESIGN.</p><h1>Build the physique<br><em>you’re working for.</em></h1><p class="sub">Explore a 3D body, choose the areas you want to develop, and turn your target into a realistic training routine.</p></div><span class="hero-tag">01 / BODY DESIGN</span></div>
+  <div class="studio-grid">
+    <section class="viewer panel">
+      <div class="panel-head"><div><p class="eyebrow">INTERACTIVE BODY MODEL</p><h2 id="modelTitle">Athletic physique</h2></div><div class="toggle-row"><button class="chip active" data-view="target">Target</button><button class="chip" data-view="reference">Reference</button><button class="chip" data-view="compare">Compare</button></div></div>
+      <div class="canvas-wrap"><canvas id="bodyCanvas" aria-label="Rotatable 3D mannequin. Drag to rotate and tap a muscle group to select."></canvas><div class="canvas-label">TRANS SHAPE <span>/ 3D BODY LAB</span></div><div class="canvas-hint">DRAG TO ROTATE · PINCH TO ZOOM</div><div id="canvasFallback" class="canvas-fallback" hidden>3D preview unavailable. Check your browser's WebGL support and internet connection.</div><span id="compareLeft" class="compare-label left" hidden>REFERENCE MODEL</span><span id="compareRight" class="compare-label right" hidden>TARGET MODEL</span></div>
+      <div class="viewer-bottom"><div class="view-buttons"><button class="active" data-camera="front">Front</button><button data-camera="side">Side</button><button data-camera="back">Back</button></div><div class="viewer-tools"><button id="anatomyBtn">Muscle overlay <b id="anatomyState">OFF</b></button><button id="resetView">↺ Reset</button></div></div>
+      <p class="model-note">Illustrative 3D model, not a medical scan or a prediction of your exact future body.</p>
+    </section>
+    <aside class="designer panel">
+      <div class="panel-head"><div><p class="eyebrow">PHYSIQUE DESIGNER</p><h2>Shape your target</h2></div><span class="step">01 / 03</span></div>
+      <label class="field-title">BASE MODEL</label><div class="segmented"><button class="active" data-sex="male">Male</button><button data-sex="female">Female</button></div>
+      <label class="field-title">PHYSIQUE DIRECTION</label><div class="preset-grid">
+        <button data-preset="lean"><span class="silhouette lean"></span>Lean</button><button data-preset="slim"><span class="silhouette slim"></span>Slim</button><button data-preset="average"><span class="silhouette average"></span>Medium</button><button class="active" data-preset="athletic"><span class="silhouette athletic"></span>Athletic</button><button data-preset="muscular"><span class="silhouette muscular"></span>Muscular</button><button data-preset="large"><span class="silhouette large"></span>Large</button>
+      </div>
+      <div class="rule"></div><div class="field-row"><label class="field-title">SELECT BODY REGION</label><small>Tap a region or the 3D model</small></div><div id="partGrid" class="part-grid"></div>
+      <div class="selected-region"><span class="region-dot"></span><div><small>EDITING REGION</small><strong id="selectedPart">Right arm</strong></div><span id="selectedSide" class="side-tag">RIGHT</span></div>
+      <div class="range-block"><div><label for="volume">Muscle volume</label><output id="volumeOut">112%</output></div><input id="volume" type="range" min="65" max="150" value="112"><div class="range-scale"><span>Subtle</span><span>Developed</span><span>High</span></div></div>
+      <div class="range-block"><div><label for="definition">Visual definition</label><output id="definitionOut">65%</output></div><input id="definition" type="range" min="0" max="100" value="65"><div class="range-scale"><span>Smooth</span><span>Defined</span></div></div>
+      <div class="button-row"><button class="primary" id="saveDesign">Save physique</button><button class="secondary" id="goCompare">Compare</button></div>
+      <p class="fine">Visual proportions are adjustable references. Real results depend on genetics, training, nutrition, recovery and health.</p>
+    </aside>
+  </div>
+  <div class="quick-links"><button data-go="coach"><span>✳</span><div><small>NEXT STEP</small><b>Build a training plan</b><p>Exercises for your selected body region.</p></div>↗</button><button data-go="progress"><span>↗</span><div><small>STARTING POINT</small><b>Track your measurements</b><p>Record a baseline and follow changes over time.</p></div>↗</button></div>
+</section>
+<section class="page" id="page-coach">
+  <div class="hero compact"><div><p class="eyebrow">TRAIN WITH PURPOSE</p><h1>Your personal <em>training plan.</em></h1><p class="sub">Choose a muscle group and get a practical starting session.</p></div><span class="hero-tag">02 / TRAINING</span></div>
+  <div class="two-col"><section class="panel pad"><div class="panel-head"><div><p class="eyebrow">FOCUS AREA</p><h2>What are we training?</h2></div></div><div id="focusGrid" class="focus-grid"></div><div class="rule"></div><div class="panel-head"><div><p class="eyebrow">YOUR SESSION</p><h2 id="workoutTitle">Right arm development</h2></div><span class="step">35–50 MIN</span></div><div id="exerciseList" class="exercise-list"></div></section>
+  <aside class="stack"><section class="panel pad"><p class="eyebrow">PERSONALISE YOUR PLAN</p><label class="form-label" for="experience">Training experience</label><select id="experience"><option value="beginner">Beginner</option><option value="intermediate" selected>Intermediate</option><option value="advanced">Advanced</option></select><label class="form-label" for="equipment">Available equipment</label><select id="equipment"><option value="gym">Full gym</option><option value="dumbbells">Dumbbells</option><option value="home">Bodyweight / home</option></select><p class="fine">Start with manageable resistance. Stop if an exercise causes sharp pain, and seek qualified advice if you have an injury or medical condition.</p></section><section class="tip-card"><p class="eyebrow">THE PRINCIPLE</p><h2>Progressive overload</h2><p>When you can complete all prescribed reps with controlled form, increase resistance gradually. Good technique and recovery come first.</p></section></aside></div>
+</section>
+<section class="page" id="page-nutrition">
+  <div class="hero compact"><div><p class="eyebrow">FUEL THE WORK</p><h1>Nutrition for <em>your goal.</em></h1><p class="sub">Estimate energy and macronutrient targets, then build meals from accessible foods.</p></div><span class="hero-tag">03 / NUTRITION</span></div>
+  <div class="two-col"><section class="panel pad"><p class="eyebrow">YOUR DETAILS</p><h2>Daily target calculator</h2><div class="form-grid">
+    <label>Age (18+) <input id="age" type="number" min="18" max="90" value="24"></label><label>Weight (kg) <input id="weight" type="number" min="35" max="250" step=".1" value="70"></label><label>Height (cm) <input id="height" type="number" min="130" max="230" value="175"></label><label>Activity<select id="activity"><option value="1.2">Mostly sitting</option><option value="1.375" selected>Lightly active</option><option value="1.55">Moderately active</option><option value="1.725">Very active</option></select></label>
+    <label>Equation setting <select id="equation"><option value="average" selected>Average estimate</option><option value="male">Male equation</option><option value="female">Female equation</option></select></label><label>Main goal<select id="goal"><option value="gain">Gradual muscle gain</option><option value="maintain" selected>Maintain weight</option><option value="lose">Gradual fat loss</option></select></label>
+  </div><button id="calculate" class="primary wide">Calculate my targets ↗</button><p class="fine">The equation setting is only a rough physiological estimate, not a gender identity setting. Calorie needs vary; avoid aggressive restriction. Get individual advice for medical or specialist nutrition needs.</p></section>
+  <div class="stack"><section class="calorie-card"><p class="eyebrow">ESTIMATED DAILY ENERGY</p><strong id="calories">—</strong><span>kcal / day</span><div class="macro-bars"><div><label>Protein <b id="protein">—</b></label><i id="proteinBar"></i></div><div><label>Carbohydrates <b id="carbs">—</b></label><i id="carbBar"></i></div><div><label>Fat <b id="fat">—</b></label><i id="fatBar"></i></div></div></section><section class="panel pad"><p class="eyebrow">LOCAL FOOD IDEAS · UGANDA</p><h2>Build a balanced plate</h2><div class="meal-list"><div><b>Breakfast</b><span>Eggs, milk and oats or millet porridge.</span></div><div><b>Lunch</b><span>Beans, matooke, rice and leafy greens.</span></div><div><b>Dinner</b><span>Tilapia, chicken or beans with sweet potato.</span></div><div><b>Snack</b><span>Groundnuts, fruit or plain yoghurt.</span></div></div><p class="fine">Portion sizes and preparation change the actual nutrition values.</p></section></div></div>
+</section>
+<section class="page" id="page-progress">
+  <div class="hero compact"><div><p class="eyebrow">THE WORK ADDS UP</p><h1>Track your <em>real progress.</em></h1><p class="sub">Use consistent tape placement and conditions for meaningful comparisons.</p></div><span class="hero-tag">04 / PROGRESS</span></div>
+  <div class="two-col"><section class="panel pad"><p class="eyebrow">NEW CHECK-IN</p><h2>Record measurements</h2><div class="form-grid"><label>Date<input id="checkDate" type="date"></label><label>Weight (kg)<input id="checkWeight" type="number" min="30" max="300" step=".1" placeholder="70"></label><label>Arm (cm)<input id="checkArm" type="number" min="10" max="80" step=".1" placeholder="30"></label><label>Chest (cm)<input id="checkChest" type="number" min="40" max="180" step=".1" placeholder="95"></label><label>Waist (cm)<input id="checkWaist" type="number" min="30" max="180" step=".1" placeholder="80"></label><label>Thigh (cm)<input id="checkThigh" type="number" min="20" max="120" step=".1" placeholder="55"></label></div><button id="saveCheck" class="primary wide">Save check-in</button><div class="button-row"><button id="exportData" class="secondary">Export my data</button><button id="clearData" class="danger">Delete local data</button></div><p class="fine">Your profile, workouts and measurements stay in this browser on this device. Export a backup before clearing data.</p></section>
+  <section class="panel pad"><p class="eyebrow">MEASUREMENT HISTORY</p><h2>Your progress</h2><div id="chart" class="chart"><p>Save at least two weight check-ins to see a trend.</p></div><div id="history" class="history"></div><p class="fine">Measurement changes are not a direct measurement of muscle growth or body-fat percentage.</p></section></div>
+</section>
+<section class="page" id="page-scan">
+  <div class="hero compact"><div><p class="eyebrow">CREATE YOUR BASELINE</p><h1>Capture your <em>starting point.</em></h1><p class="sub">Take consistent progress photos and pair them with tape measurements.</p></div><span class="hero-tag">05 / PHOTO BASELINE</span></div>
+  <div class="two-col"><section class="panel pad"><p class="eyebrow">PHOTO CAPTURE</p><h2>Standardised body photos</h2><div class="camera-box"><video id="camera" playsinline autoplay muted hidden></video><img id="preview" alt="Body progress photo preview" hidden><div id="cameraPlaceholder"><b>Front-view baseline</b><span>Use even lighting, camera at waist height and a consistent distance.</span></div></div><div class="button-row"><button id="startCamera" class="primary">Open camera</button><button id="capture" class="secondary" disabled>Capture</button><label class="secondary upload">Choose photo<input id="photoFile" type="file" accept="image/*" capture="environment"></label></div><p class="fine">This version previews photos only. It does not estimate body fat, muscle mass or measurements from an image. Photos are not uploaded.</p></section><section class="panel pad"><p class="eyebrow">IMPORTANT</p><h2>How to get useful comparisons</h2><ul class="guide"><li>Take front, side and back views.</li><li>Use the same camera distance and lighting.</li><li>Stand naturally without flexing.</li><li>Measure at the same time of day.</li><li>Do not compare photos taken with different poses or lenses.</li></ul><p class="fine">A photo is a visual record, not a medical assessment. You can delete the photo from the preview at any time by reloading this page.</p></section></div>
+</section>
+</main>
+<nav class="mobile-nav" aria-label="Mobile navigation"><button class="active" data-page="studio">◈<small>Studio</small></button><button data-page="coach">⌁<small>Coach</small></button><button data-page="nutrition">◉<small>Food</small></button><button data-page="progress">↗<small>Progress</small></button><button data-page="scan">⌗<small>Photos</small></button></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

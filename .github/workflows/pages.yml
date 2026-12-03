@@ -1,0 +1,48 @@
+name: Deploy Trans Shape to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Validate application files
+        run: |
+          node --check app.js
+          node --check body3d.js
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Check(HTMLParser):
+              pass
+          parser = Check()
+          parser.feed(Path("index.html").read_text())
+          parser.close()
+          required = ["styles.css", "app.js", "body3d.js", "sw.js", "manifest.webmanifest", "assets/icon.svg"]
+          missing = [p for p in required if not Path(p).is_file()]
+          if missing:
+              raise SystemExit("Missing app assets: " + ", ".join(missing))
+          print("HTML parsed and required app assets found.")
+          PY
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

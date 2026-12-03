@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "TRANS SHAPE — Body Design Studio",
+  "short_name": "Trans Shape",
+  "description": "Design your physique goal, train with purpose and track progress.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#091116",
+  "theme_color": "#091116",
+  "icons": [{"src":"./assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
