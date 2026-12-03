@@ -1,11 +1,11 @@
 "use strict";
-const CACHE_NAME = "trans-shape-goal-planner-v4";
+const CACHE_NAME = "trans-shape-goal-planner-v5";
 const BASE_URL = new URL("./", self.registration.scope);
 const CORE_ASSETS = [
   BASE_URL.href,
   new URL("index.html", BASE_URL).href,
-  new URL("styles.css?v=habit-checklist-v1", BASE_URL).href,
-  new URL("app.js?v=habit-checklist-v1", BASE_URL).href,
+  new URL("styles.css?v=checklist-reset-v1", BASE_URL).href,
+  new URL("app.js?v=checklist-reset-v1", BASE_URL).href,
   new URL("manifest.json", BASE_URL).href,
   new URL("icon.svg", BASE_URL).href
 ];
