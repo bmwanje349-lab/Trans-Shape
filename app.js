@@ -46,7 +46,7 @@ function onMuscleCatalog(items){
 $('#muscleSearch').addEventListener('input',renderMuscleList);
 $('#partGrid').addEventListener('click',e=>{const b=e.target.closest('[data-part]');if(b)selectPart(b.dataset.part);});
 let studio={setSex(){},setPreset(){},setSelected(){},setVolume(){},setDefinition(){},setAnatomy(){},setCompare(){},setCamera(){},reset(){}};
-try{studio=createBodyStudio($('#bodyCanvas'),selectPart);}catch(e){console.error(e);$('#canvasFallback').hidden=false;}
+try{studio=createBodyStudio($('#bodyCanvas'),selectPart,onModelStatus,onMuscleCatalog);}catch(e){console.error(e);$('#canvasFallback').hidden=false;}
 function sync(){
   const selectedInfo=muscleCatalog.find(x=>x.key===state.selected);$('#selectedPart').textContent=selectedInfo?.label||labels[state.selected]||'Full body';$('#selectedSide').textContent=(selectedInfo?.side||'both').toUpperCase();
   $('#volume').value=state.volume;$('#volumeOut').textContent=state.volume+'%';$('#definition').value=state.definition;$('#definitionOut').textContent=state.definition+'%';
