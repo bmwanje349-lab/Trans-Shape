@@ -138,7 +138,7 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
     const allMuscles=[...muscleMeshes],allSkin=[...skinMeshes];
     for(const root of compareRoots)root.traverse(o=>{if(!o.isMesh)return;if(o.userData.system==='muscles')allMuscles.push(o);if(o.userData.system==='skin')allSkin.push(o);});
     for(const skin of allSkin){if(skin.material)skin.material.roughness=clamp(.68-definition*.0025,.38,.68);}
-    for(const m of allMuscles){const mat=m.userData.baseMaterial||m.material;if(!mat?.emissive)continue;const active=m.userData.partId===selected;mat.emissive.set(active?'#5bd6b1':'#210707');mat.emissiveIntensity=active?.48:.035;mat.roughness=clamp(.78-definition*.003,.42,.78);}
+    for(const m of allMuscles){const mat=m.material;if(!mat?.emissive)continue;const active=m.userData.partId===selected;mat.emissive.set(active?'#5bd6b1':'#210707');mat.emissiveIntensity=active?.48:.035;mat.roughness=clamp(.78-definition*.003,.42,.78);}
   }
   function applyPreset(){
     if(!modelRoot)return;const s=PRESETS[preset]||PRESETS.average;modelRoot.scale.set(s[0],s[1],s[2]);
