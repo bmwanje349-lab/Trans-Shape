@@ -8,3 +8,5 @@
 .part-btn{font-size:10px;padding:8px 10px;line-height:1.35}
 .part-btn:hover{border-color:#648d7e;color:#e1f0e9}
 @media(max-width:780px){.part-grid{max-height:190px}.model-status{top:43px;font-size:9px}}
+
+button:disabled,input:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.45)}
