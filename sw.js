@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{
   if(trustedModel){
     e.respondWith(caches.open(CACHE).then(async cache=>{
       const hit=await cache.match(e.request);if(hit)return hit;
-      try{const response=await fetch(e.request);if(response.ok)await cache.put(e.request,response.clone());return response;}
+      try{const response=await fetch(e.request);if(response.ok){try{await cache.put(e.request,response.clone());}catch(cacheError){}}return response;}
       catch{return new Response('This anatomy file has not been cached yet. Connect to the internet and reload.',{status:503,headers:{'Content-Type':'text/plain'}});}
     }));
     return;
