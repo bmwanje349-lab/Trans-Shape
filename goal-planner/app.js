@@ -38,7 +38,44 @@
     continueButton.disabled = false;
     if(shouldSave)saveSelection(shape);
   }
+  const habitStorageKey = "transshape_daily_habits";
+  function localDayKey(){
+    const now=new Date();
+    return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+  }
+  function readHabitState(shapeId){
+    try{
+      const saved=JSON.parse(localStorage.getItem(habitStorageKey)||"{}");
+      const today=localDayKey();
+      return saved.day===today && saved.shapeId===shapeId && saved.items && typeof saved.items==="object" ? saved.items : {};
+    }catch(error){return {};}
+  }
+  function saveHabitState(shapeId,items){
+    try{
+      localStorage.setItem(habitStorageKey,JSON.stringify({day:localDayKey(),shapeId,items}));
+    }catch(error){showToast("Could not save checklist on this browser");}
+  }
+  function makeHabitControl(kind,index,label,shapeId,items,article){
+    const wrapper=document.createElement("label");
+    wrapper.className="habit-check";
+    const input=document.createElement("input");
+    input.type="checkbox";
+    input.checked=Boolean(items[kind+"-"+index]);
+    input.setAttribute("aria-label","Mark "+label+" complete");
+    const mark=document.createElement("span");
+    mark.className="habit-check-mark";
+    wrapper.append(input,mark);
+    article.classList.toggle("completed",input.checked);
+    input.addEventListener("change",()=>{
+      const next=readHabitState(shapeId);
+      next[kind+"-"+index]=input.checked;
+      saveHabitState(shapeId,next);
+      article.classList.toggle("completed",input.checked);
+    });
+    return wrapper;
+  }
   function renderPlan(shape){
+    const habitState=readHabitState(shape.id);
     $("#planTitle").textContent = shape.title;
     $("#planDescription").textContent = shape.planDesc;
     $("#planShapeTag").textContent = shape.name.toUpperCase()+" GOAL";
@@ -50,14 +87,17 @@
       const content = document.createElement("div");
       const title = document.createElement("strong");title.textContent=name;
       const note = document.createElement("small");note.textContent=details.join(" — ") || "Use controlled form and a comfortable range of motion.";
-      content.append(title,note);article.append(number,content);return article;
+      content.append(title,note);
+      article.append(number,makeHabitControl("exercise",index,name,shape.id,habitState,article),content);
+      return article;
     }));
-    $("#foodList").replaceChildren(...shape.foods.map(([emoji,name,why])=>{
+    $("#foodList").replaceChildren(...shape.foods.map(([emoji,name,why],index)=>{
       const item=document.createElement("article");item.className="food-item";
       const icon=document.createElement("span");icon.className="food-emoji";icon.textContent=emoji;
       const title=document.createElement("strong");title.textContent=name;
       const note=document.createElement("small");note.textContent=why;
-      item.append(icon,title,note);return item;
+      item.append(makeHabitControl("food",index,name,shape.id,habitState,item),icon,title,note);
+      return item;
     }));
   }
   function showPlan(){
