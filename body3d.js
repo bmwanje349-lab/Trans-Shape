@@ -176,7 +176,7 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
       const rawRoot=gltf.scene;const group=normalize(rawRoot);
       if(detailed)prepareEcorche(rawRoot,catResponse);else prepareOpen(rawRoot,sex,catResponse);
       modelRoot=group;scene.add(modelRoot);modelRoot.rotation.y=rotation;applyPreset();setLayers();rebuildCompare();styleSelection();morphMuscle();
-      emit(detailed?'Detailed anatomy ready · 362 selectable muscle structures':'Anatomical model ready · selectable muscle groups',100);
+      emit(detailed?'Detailed anatomy ready · 362 selectable muscle structures':'Anatomical model ready · 41 selectable muscle groups',100);
     }catch(error){if(token!==loadToken)return;console.error(error);emit('3D anatomy failed to load. Check your connection and reload.',null,true);}
   }
   function resize(){const w=canvas.clientWidth||360,h=canvas.clientHeight||360;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
@@ -191,11 +191,11 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
   function down(e){pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture?.(e.pointerId);if(pointers.size===1){drag=true;moved=false;lastX=e.clientX;}else{drag=false;moved=true;lastPinch=distance();}}
   const distance=()=>{const p=[...pointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);};
   function move(e){if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>1){const d=distance();if(lastPinch)camera.position.z=clamp(camera.position.z+(lastPinch-d)*.014,5.2,10.8);lastPinch=d;camera.lookAt(0,.02,0);return;}if(drag){const dx=e.clientX-lastX;if(Math.abs(dx)>3)moved=true;rotation+=dx*.009;roots().forEach(g=>g.rotation.y=rotation);lastX=e.clientX;}}
-  function nearestMuscle(point){let best=null,bestD=Infinity;const source=modelRoot?.children[0]||modelRoot;for(const [key,data] of muscleCenters){const world=source.localToWorld(data.center.clone()),d=world.distanceTo(point);if(d<bestD){bestD=d;best=key;}}return best;}
+  function nearestMuscle(point,root=modelRoot){let best=null,bestD=Infinity;const source=root?.children[0]||root;for(const [key,data] of muscleCenters){const world=source.localToWorld(data.center.clone()),d=world.distanceTo(point);if(d<bestD){bestD=d;best=key;}}return best;}
   function up(e){
     const tap=drag&&!moved&&pointers.size===1;pointers.delete(e.pointerId);drag=false;lastPinch=0;if(!tap||!modelRoot)return;
     const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,camera);
-    const hits=raycaster.intersectObjects(roots(),true);for(const hit of hits){const id=hit.object.userData.partId;if(id&&catalogByKey.has(id)){onSelect(id);return;}if(hit.object.userData.system==='skin'){const id=nearestMuscle(hit.point);if(id){onSelect(id);return;}}}
+    const hits=raycaster.intersectObjects(roots(),true);for(const hit of hits){const id=hit.object.userData.partId;if(id&&catalogByKey.has(id)){onSelect(id);return;}if(hit.object.userData.system==='skin'){const hitRoot=roots().find(r=>r.getObjectById(hit.object.id));const id=nearestMuscle(hit.point,hitRoot||modelRoot);if(id){onSelect(id);return;}}}
   }
   function wheel(e){e.preventDefault();camera.position.z=clamp(camera.position.z+e.deltaY*.004,5.2,10.8);camera.lookAt(0,.02,0);}
   canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);canvas.addEventListener('wheel',wheel,{passive:false});
