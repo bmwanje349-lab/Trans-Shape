@@ -67,13 +67,13 @@ try{studio=createBodyStudio($('#bodyCanvas'),selectPart,onModelStatus,onMuscleCa
 function sync(){
   const selectedInfo=muscleCatalog.find(x=>x.key===state.selected);$('#selectedPart').textContent=selectedInfo?.label||labels[state.selected]||'Full body';$('#selectedSide').textContent=(selectedInfo?.side||'both').toUpperCase();
   $('#volume').value=state.volume;$('#volumeOut').textContent=state.volume+'%';$('#definition').value=state.definition;$('#definitionOut').textContent=state.definition+'%';
-  $$('.part-btn').forEach(b=>b.classList.toggle('active',b.dataset.part===state.selected));$$('[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===state.preset));$$$('[data-sex]').forEach(b=>b.classList.toggle('active',b.dataset.sex===state.sex));
+  $$('.part-btn').forEach(b=>b.classList.toggle('active',b.dataset.part===state.selected));$$('[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===state.preset));$$('[data-sex]').forEach(b=>b.classList.toggle('active',b.dataset.sex===state.sex));
   $('#modelTitle').textContent=state.preset[0].toUpperCase()+state.preset.slice(1)+' physique';$('#anatomyState').textContent=state.anatomy?'ON':'OFF';
 }
 function selectPart(id){let info=muscleCatalog.find(x=>x.key===id);if(!info&&labels[id]){focus=id;id=muscleKeyForFocus(id);info=muscleCatalog.find(x=>x.key===id);}if(!info)return;state.selected=id;focus=MUSCLE_TO_FOCUS[id]||(/chest|pec/i.test(info.label)?'chest':/quad|thigh|hamstring/i.test(info.label)?'quads':/calf|shin|soleus|gastrocnemius/i.test(info.label)?'calves':/back|lat|trap/i.test(info.label)?'back':/glute|hip/i.test(info.label)?'glutes':/abdom|oblique|intercostal/i.test(info.label)?'abs':/forearm|hand|brachioradialis/i.test(info.label)?'forearms':/deltoid|shoulder|rotator/i.test(info.label)?'shoulders':/triceps/i.test(info.label)?'triceps':/biceps/i.test(info.label)?(info.side==='left'?'left_arm':'right_arm'):'right_arm');studio.setSelected(state.selected);sync();renderMuscleList();renderWorkout();save();}
 
 $$('[data-preset]').forEach(b=>b.addEventListener('click',()=>{state.preset=b.dataset.preset;studio.setPreset(state.preset);sync();save();}));
-$('[data-sex]').forEach(b=>b.addEventListener('click',()=>{state.sex=b.dataset.sex;state.selected='upper_arm_muscles_r';studio.setSex(state.sex);sync();save();}));
+$$('[data-sex]').forEach(b=>b.addEventListener('click',()=>{state.sex=b.dataset.sex;state.selected='upper_arm_muscles_r';studio.setSex(state.sex);sync();save();}));
 $('#volume').addEventListener('input',e=>{state.volume=+e.target.value;$('#volumeOut').textContent=state.volume+'%';studio.setVolume(state.volume);});$('#volume').addEventListener('change',save);
 $('#definition').addEventListener('input',e=>{state.definition=+e.target.value;$('#definitionOut').textContent=state.definition+'%';studio.setDefinition(state.definition);});$('#definition').addEventListener('change',save);
 $('#anatomyBtn').addEventListener('click',()=>{state.anatomy=!state.anatomy;studio.setAnatomy(state.anatomy);sync();save();});
@@ -103,12 +103,12 @@ const exercises={
 const focusNames=Object.fromEntries(parts);
 $('#focusGrid').innerHTML=parts.map(([id,name])=>'<button class="focus-btn" data-focus="'+id+'">'+name+'</button>').join('');
 function renderWorkout(){
-  const level=$('#experience').value,equip=$('#equipment').value;$$$('[data-focus]').forEach(b=>b.classList.toggle('active',b.dataset.focus===focus));$('#workoutTitle').textContent=(focusNames[focus]||'Training')+' development';
+  const level=$('#experience').value,equip=$('#equipment').value;$$('[data-focus]').forEach(b=>b.classList.toggle('active',b.dataset.focus===focus));$('#workoutTitle').textContent=(focusNames[focus]||'Training')+' development';
   let list=(exercises[focus]||exercises.right_arm).filter(x=>equip==='gym'||(equip==='dumbbells'?x[3]!=='gym':x[3]==='home'));if(!list.length)list=(exercises[focus]||exercises.right_arm).slice(0,2);if(level==='beginner')list=list.slice(0,2);
   $('#exerciseList').innerHTML=list.map((x,i)=>{const key=focus+'-'+i,done=state.workoutDone.includes(key),reps=level==='beginner'?x[2].replace('3 ×','2 ×'):x[2];return '<article class="exercise"><span class="exercise-num">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+x[0]+'</h3><p>'+x[1]+'</p></div><div class="exercise-meta">'+reps+'<button class="done-btn" data-done="'+key+'">'+(done?'✓ Done':'Mark done')+'</button></div></article>';}).join('');
   $$('[data-done]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.done;state.workoutDone=state.workoutDone.includes(k)?state.workoutDone.filter(x=>x!==k):[...state.workoutDone,k];save();renderWorkout();}));
 }
-$('[data-focus]').forEach(b=>b.addEventListener('click',()=>{focus=b.dataset.focus;selectPart(muscleKeyForFocus(focus)||'upper_arm_muscles_r');renderWorkout();}));
+$$('[data-focus]').forEach(b=>b.addEventListener('click',()=>{focus=b.dataset.focus;selectPart(muscleKeyForFocus(focus)||'upper_arm_muscles_r');renderWorkout();}));
 $('#experience').value=state.experience;$('#equipment').value=state.equipment;$('#experience').addEventListener('change',e=>{state.experience=e.target.value;save();renderWorkout();});$('#equipment').addEventListener('change',e=>{state.equipment=e.target.value;save();renderWorkout();});
 function calculate(){
   const age=+$('#age').value,w=+$('#weight').value,h=+$('#height').value,a=+$('#activity').value,goal=$('#goal').value,eq=$('#equation').value;
