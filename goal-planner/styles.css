@@ -23,3 +23,16 @@
 .history-values{text-align:right;font-size:10px;line-height:1.65;color:#c6d5e6}.history-values b{color:var(--cyan);font-weight:800}
 .history-empty{font-size:10px;line-height:1.6;color:var(--muted);padding:16px;border:1px dashed #29364a;border-radius:13px;text-align:center}
 @media(max-width:360px){.tracker-summary{gap:6px}.tracker-summary>div{padding:11px 8px}.tracker-summary strong{font-size:15px}.tracker-form-panel{padding:14px 12px}}
+
+/* Transformation progress — Phase 2 polish */
+.goal-progress-panel{padding:17px 16px 15px;margin:0 0 17px;border:1px solid rgba(0,212,255,.28);border-radius:17px;background:radial-gradient(ellipse at 100% 0,rgba(0,102,255,.16),transparent 58%),linear-gradient(145deg,#111d2c,#0d1521)}
+.goal-progress-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.goal-progress-top .eyebrow{margin:0 0 5px;font-size:8px}
+.goal-progress-top h2{font-size:16px;letter-spacing:-.3px;margin:0}
+.goal-progress-top>strong{font-size:25px;letter-spacing:-1px;color:var(--cyan);font-variant-numeric:tabular-nums}
+.goal-progress-track{height:11px;overflow:hidden;border-radius:20px;background:#202c3d;border:1px solid #2b3b50}
+.goal-progress-track>span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--cyan),var(--blue));box-shadow:0 0 13px #00d4ff55;transition:width .45s ease}
+.goal-progress-message{font-size:10px;line-height:1.5;color:#a9bbcf;margin:10px 1px 0}
+.history-values{display:flex;flex-direction:column;gap:2px;min-width:104px}
+.history-values>div{white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.goal-progress-track>span{transition:none}}
