@@ -97,8 +97,9 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
   function morphMuscle(){
     if(!modelRoot||!selected){clearMorph();return;}
     const amount=(volume-100)/100;
-    const targets=anatomy?muscleMeshes.filter(m=>m.userData.partId===selected):skinMeshes;
-    const morphKey=(anatomy?'muscle:':'skin:')+selected;
+    const targetRoot=compare?(compareRoots[1]||modelRoot):modelRoot;
+    const targets=[];targetRoot.traverse(o=>{if(o.isMesh&&(anatomy?(o.userData.system==='muscles'&&o.userData.partId===selected):o.userData.system==='skin'))targets.push(o);});
+    const morphKey=(anatomy?'muscle:':'skin:')+selected+(compare?':target':'');
     if(volume===100||!targets.length){clearMorph();return;}
     if(activeMorphKey!==morphKey){clearMorph();activeMorphKey=morphKey;}
     for(const mesh of targets){
@@ -108,7 +109,7 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
       if(!geometry.boundingBox)geometry.computeBoundingBox();
       const box=geometry.boundingBox,size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
       if(!anatomy&&muscleCenters.has(selected)){
-        const rawRoot=modelRoot.children[0],worldCenter=rawRoot.localToWorld(muscleCenters.get(selected).center.clone());
+        const rawRoot=targetRoot.children[0],worldCenter=rawRoot.localToWorld(muscleCenters.get(selected).center.clone());
         const localCenter=mesh.worldToLocal(worldCenter.clone());
         const muscleSize=muscleCenters.get(selected).size;
         const radius=Math.max(.055,muscleSize.length()*.48);
@@ -134,8 +135,10 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
     }
   }
   function styleSelection(){
-    for(const skin of skinMeshes){if(skin.material)skin.material.roughness=clamp(.68-definition*.0025,.38,.68);}
-    for(const m of muscleMeshes){const mat=m.userData.baseMaterial;if(!mat)continue;const active=m.userData.partId===selected;mat.emissive.set(active?'#5bd6b1':'#210707');mat.emissiveIntensity=active?.48:.035;mat.roughness=clamp(.78-definition*.003,.42,.78);}
+    const allMuscles=[...muscleMeshes],allSkin=[...skinMeshes];
+    for(const root of compareRoots)root.traverse(o=>{if(!o.isMesh)return;if(o.userData.system==='muscles')allMuscles.push(o);if(o.userData.system==='skin')allSkin.push(o);});
+    for(const skin of allSkin){if(skin.material)skin.material.roughness=clamp(.68-definition*.0025,.38,.68);}
+    for(const m of allMuscles){const mat=m.userData.baseMaterial||m.material;if(!mat?.emissive)continue;const active=m.userData.partId===selected;mat.emissive.set(active?'#5bd6b1':'#210707');mat.emissiveIntensity=active?.48:.035;mat.roughness=clamp(.78-definition*.003,.42,.78);}
   }
   function applyPreset(){
     if(!modelRoot)return;const s=PRESETS[preset]||PRESETS.average;modelRoot.scale.set(s[0],s[1],s[2]);
@@ -172,7 +175,7 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
       if(token!==loadToken||disposed)return;
       const rawRoot=gltf.scene;const group=normalize(rawRoot);
       if(detailed)prepareEcorche(rawRoot,catResponse);else prepareOpen(rawRoot,sex,catResponse);
-      modelRoot=group;scene.add(modelRoot);modelRoot.rotation.y=rotation;applyPreset();setLayers();styleSelection();morphMuscle();rebuildCompare();
+      modelRoot=group;scene.add(modelRoot);modelRoot.rotation.y=rotation;applyPreset();setLayers();rebuildCompare();styleSelection();morphMuscle();
       emit(detailed?'Detailed anatomy ready · 362 selectable muscle structures':'Anatomical model ready · selectable muscle groups',100);
     }catch(error){if(token!==loadToken)return;console.error(error);emit('3D anatomy failed to load. Check your connection and reload.',null,true);}
   }
@@ -184,7 +187,7 @@ export function createBodyStudio(canvas,onSelect=()=>{},onStatus=()=>{},onCatalo
   function setVolume(next){volume=clamp(Number(next),65,150);morphMuscle();}
   function setDefinition(next){definition=clamp(Number(next),0,100);styleSelection();}
   function setAnatomy(next){if(anatomy===!!next)return;anatomy=!!next;loadModel();}
-  function setCompare(next){compare=!!next;rebuildCompare();}
+  function setCompare(next){compare=!!next;clearMorph();rebuildCompare();styleSelection();morphMuscle();}
   function down(e){pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture?.(e.pointerId);if(pointers.size===1){drag=true;moved=false;lastX=e.clientX;}else{drag=false;moved=true;lastPinch=distance();}}
   const distance=()=>{const p=[...pointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);};
   function move(e){if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>1){const d=distance();if(lastPinch)camera.position.z=clamp(camera.position.z+(lastPinch-d)*.014,5.2,10.8);lastPinch=d;camera.lookAt(0,.02,0);return;}if(drag){const dx=e.clientX-lastX;if(Math.abs(dx)>3)moved=true;rotation+=dx*.009;roots().forEach(g=>g.rotation.y=rotation);lastX=e.clientX;}}
