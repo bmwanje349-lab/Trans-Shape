@@ -39,6 +39,17 @@
     try{
       lastCheckin=Number(localStorage.getItem(lastCheckinStorageKey)||0);
       stored=JSON.parse(localStorage.getItem(storageKey)||"null");
+      if(!(lastCheckin>0)){
+        const progress=JSON.parse(localStorage.getItem(progressStorageKey)||"null");
+        if(progress&&Array.isArray(progress.entries)&&progress.entries.length){
+          const latest=progress.entries.reduce((newest,entry)=>new Date(entry.date)>new Date(newest.date)?entry:newest);
+          const migratedTime=new Date(latest.date).getTime();
+          if(Number.isFinite(migratedTime)&&migratedTime>0){
+            lastCheckin=migratedTime;
+            localStorage.setItem(lastCheckinStorageKey,String(lastCheckin));
+          }
+        }
+      }
     }catch(error){lastCheckin=0;stored=null;}
     const hasGoal=Boolean(stored&&stored.bodyPart==="right_arm"&&getShape(stored.shapeId));
     const olderThanWeek=Number.isFinite(lastCheckin)&&lastCheckin>0&&(Date.now()-lastCheckin)>7*24*60*60*1000;
@@ -296,6 +307,7 @@
   }
   function saveProgress(event){
     event.preventDefault();
+    if(!ensureSelectedGoal())return;
     const current=Number($("#currentArmInput").value);
     const target=Number($("#targetArmInput").value);
     const weight=Number($("#weightInput").value);
@@ -333,7 +345,7 @@
   cards.forEach(card=>card.addEventListener("click",()=>selectShape(card.dataset.shape)));
   continueButton.addEventListener("click",showPlan);
   $("#resetChecklistButton").addEventListener("click",()=>{
-    if(!selectedId)return;
+    if(!ensureSelectedGoal())return;
     saveHabitState(selectedId,{});
     renderPlan(getShape(selectedId));
     showToast("Daily checklist reset");
@@ -342,7 +354,11 @@
   $("#trackingButton").addEventListener("click",showTracker);
   $("#returnReminderButton").addEventListener("click",showTracker);
   $("#sharePlanButton").addEventListener("click",sharePlan);
-  $("#trackerBackButton").addEventListener("click",()=>{tracker.classList.remove("active");tracker.hidden=true;plan.hidden=false;plan.classList.add("active");trackerAction.hidden=true;planAction.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
+  $("#trackerBackButton").addEventListener("click",()=>{
+    if(!ensureSelectedGoal())return;
+    tracker.classList.remove("active");tracker.hidden=true;plan.hidden=false;plan.classList.add("active");
+    trackerAction.hidden=true;planAction.hidden=false;window.scrollTo({top:0,behavior:"smooth"});
+  });
   $("#progressForm").addEventListener("submit",saveProgress);
   // Live preview: update the percentage and blue fill immediately as either
   // measurement changes, without requiring a save or page refresh.
